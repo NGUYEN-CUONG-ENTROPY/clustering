@@ -1,0 +1,25 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.marimo/
+wandb/
+
+# Local reference folder (original paper is copied to paper/paper.pdf)
+remote/
+
+# Raw downloaded data cache (auto-downloaded by src/data.py)
+data/raw/
+data/cache/
+
+# LaTeX build artifacts
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
