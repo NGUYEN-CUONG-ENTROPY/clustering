@@ -1,0 +1,51 @@
+\appendices
+\section{Siêu tham số, Mã kiểm tra Dữ liệu và Ánh xạ Thực nghiệm W\&B}
+\label{app:repro}
+
+Để đảm bảo khả năng tái lập tuyệt đối (\textit{reproducibility}) toàn bộ kết quả trong báo cáo, Bảng~\ref{tab:app_datasets} liệt kê nguồn gốc, phiên bản, bước tiền xử lý và mã kiểm tra toàn vẹn \texttt{SHA-256} của các tập dữ liệu tải tự động qua \texttt{src/data.py}. Bảng~\ref{tab:app_wandb} ánh xạ từng nhóm thực nghiệm với notebook \texttt{marimo} tương ứng và tiền tố tên phiên chạy (\textit{run name}) trên nền tảng Weights \& Biases (W\&B).
+
+\begin{table}[!h]
+\centering
+\caption{Nguồn gốc, tiền xử lý và mã kiểm tra SHA-256 các bộ dữ liệu.}
+\label{tab:app_datasets}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXl@{}}
+\toprule
+\textbf{Tập dữ liệu} & \textbf{Nguồn công khai \& Tiền xử lý} & \textbf{SHA-256 (12 ký tự đầu)} \\
+\midrule
+Pulsar & UCI HTRU2 ($17{,}898 \times 8$), \texttt{StandardScaler} & \texttt{ba442c076dd2} \\
+Sloan & SDSS DR14 ($10{,}000 \times 16$), bỏ \texttt{objid}, \texttt{StandardScaler} & \texttt{3194c88b7be7} \\
+MNIST (10k) & OpenML \texttt{mnist\_784} v1, phân tầng 10k từ 60k train, chia $255$ & OpenML cache \\
+SNAP & Stanford SNAP \texttt{email-Eu-core} ($1{,}005$, 16{,}064 cạnh vô hướng) & \texttt{4b47acdb8019} \\
+Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1, phân tầng 10k, chia $255$ & OpenML cache \\
+Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW) & \texttt{b8ebed0fd45e} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!h]
+\centering
+\caption{Cấu hình hạt giống ngẫu nhiên và ánh xạ nhóm phiên chạy W\&B.}
+\label{tab:app_wandb}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}lXll@{}}
+\toprule
+\textbf{Notebook} & \textbf{Nội dung chính} & \textbf{Seed} & \textbf{Nhóm W\&B} \\
+\midrule
+\texttt{01\_main} & Tái hiện Hình~1--6, Bảng~1--2, sai lệch & $0\text{--}4$, $42$ & \texttt{01\_main\_experiments} \\
+\texttt{02\_ablation} & 4 ablation: Split, $\alpha$/SNN, $p$/$d$, tổng hợp & $42$ & \texttt{02\_ablation\_study} \\
+\texttt{03\_new\_data} & Fashion-MNIST (10k) \& Cora (3 chế độ) & $42$ & \texttt{03\_new\_dataset} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bảng Phân công Công việc Thành viên}
+\label{app:roles}
+
+Toàn bộ đồ án được phân chia đồng đều (50\%/50\%) theo cấu trúc mô-đun độc lập giữa hai thành viên và được kiểm tra chéo đầy đủ trước khi nộp:
+\begin{itemize}
+    \item \textbf{Nguyễn Tiến Cường (MSSV: 24127337 -- 50\%):} Cài đặt từ đầu \texttt{src/model.py} (SpectACl, SpectACl(N), RSC) và \texttt{src/metrics.py}; xây dựng và chạy notebook \texttt{01\_main\_experiments.py}; thiết lập khung \LaTeX{} IEEEtran, sơ đồ TikZ; viết Tóm tắt, Mục~I (Giới thiệu), Mục~II--III (Phương pháp), và Mục~V-A (Tái hiện chính \& phân tích sai lệch).
+    \item \textbf{Phạm Trần Anh Quân (MSSV: 24127226 -- 50\%):} Cài đặt \texttt{src/data.py}, \texttt{src/model\_extensions.py} (Split-SpectACl, SNN, chuẩn hóa phân số $W_\alpha$, khuếch tán lũy thừa $p$, chọn $d$ tự động) và \texttt{src/utils.py}; xây dựng và chạy notebook \texttt{02\_ablation\_study.py} và \texttt{03\_new\_dataset.py}; viết Mục~IV (Phân tích phê bình \& chứng minh Định lý~\ref{thm:split}), Mục~V-B (Ablation), Mục~V-C (Dữ liệu mới), Mục~VI (Kết luận) và Phụ lục.
+\end{itemize}

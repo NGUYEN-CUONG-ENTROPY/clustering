@@ -1,0 +1,209 @@
+\section{Cơ sở Toán học và Phương pháp Đề xuất}
+\label{sec:method}
+
+\subsection{Hệ thống ký hiệu và bài toán hình thức}
+Để đảm bảo tính nhất quán xuyên suốt báo cáo, toàn bộ ký hiệu toán học sử dụng trong bài báo gốc và các phần mở rộng được định nghĩa lại tập trung tại Bảng~\ref{tab:notation}.
+
+\begin{table}[!t]
+\centering
+\caption{Bảng hệ thống ký hiệu toán học thống nhất.}
+\label{tab:notation}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+\textbf{Ký hiệu} & \textbf{Ý nghĩa và miền giá trị} \\
+\midrule
+$D \in \mathbb{R}^{m \times n}$ & Ma trận dữ liệu gồm $m$ điểm $D_{j\cdot}$ trong không gian $n$ chiều. \\
+$\mathcal{N}_\epsilon(j)$ & Tập láng giềng $\epsilon$ của điểm $j$: $\{l \neq j \mid \|D_{j\cdot} - D_{l\cdot}\|_2 < \epsilon\}$. \\
+$W \in \mathbb{R}_+^{m \times m}$ & Ma trận kề đối xứng không âm, đường chéo bằng $0$ ($W_{jj}=0$). \\
+$D_{\mathrm{deg}}$ & Ma trận đường chéo bậc nút: $D_{\mathrm{deg}} = \mathrm{diag}(W\mathbf{1})$. \\
+$\tilde{W}, W_\alpha$ & Ma trận kề chuẩn hóa đối xứng $\tilde{W} = D_{\mathrm{deg}}^{-1/2} W D_{\mathrm{deg}}^{-1/2}$ và chuẩn hóa phân số $W_\alpha = D_{\mathrm{deg}}^{-\alpha} W D_{\mathrm{deg}}^{-\alpha}$. \\
+$L, L_{\mathrm{sym}}$ & Ma trận Laplacian hiệu $L = D_{\mathrm{deg}} - W$ và Laplacian chuẩn hóa đối xứng $L_{\mathrm{sym}} = I - \tilde{W}$. \\
+$\mathbb{1}^{m \times r}$ & Tập ma trận phân hoạch nhị phân: $Y \in \{0,1\}^{m \times r}$ và $\sum_{s=1}^r Y_{js} = 1\;\forall j$. \\
+$V^{(d)}, \Lambda^{(d)}$ & $d$ vector riêng và ma trận đường chéo $d$ trị riêng hàng đầu của $W$ ($W \approx V^{(d)} \Lambda^{(d)} V^{(d)\top}$). \\
+$U \in \mathbb{R}_+^{m \times d}$ & Ma trận nhúng không âm chiếu của SpectACl: $U_{jk} = |V^{(d)}_{jk}|\,|\lambda_k|^{1/2}$. \\
+$\delta(y, W)$ & Thương số Rayleigh (mật độ trung bình) của vector $y$ trên $W$. \\
+$v^+, v^-$ & Phần dương $\max(v, 0)$ và phần âm $\max(-v, 0)$ sao cho $v = v^+ - v^-$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Từ $k$-means đến bài toán tối đa hóa vết.} Mục tiêu của thuật toán $k$-means dưới dạng phân rã ma trận~\cite{lloyd1982kmeans,dhillon2004kernel} được phát biểu là:
+\begin{equation}
+\label{eq:kmeans_mf}
+\min_{Y \in \mathbb{1}^{m \times r},\; X \in \mathbb{R}^{n \times r}} \|D - Y X^\top\|_F^2,
+\end{equation}
+trong đó $Y_{js} = 1$ nếu điểm $j$ thuộc cụm $s$ và $X_{\cdot s}$ là tâm cụm $s$. Với $Y$ cố định, nghiệm tối ưu theo $X$ đạt tại $X = D^\top Y (Y^\top Y)^{-1}$. Thế ngược vào~\eqref{eq:kmeans_mf} và dùng liên hệ $\|M\|_F^2 = \mathrm{tr}(M^\top M)$, bài toán $k$-means tương đương với bài toán tối đa hóa vết (\textit{trace maximization})~\cite{ding2005equivalence}:
+\begin{equation}
+\label{eq:kmeans_trace}
+\max_{Y \in \mathbb{1}^{m \times r}} \mathrm{tr}\!\left(Y^\top D D^\top Y (Y^\top Y)^{-1}\right).
+\end{equation}
+Phương trình~\eqref{eq:kmeans_trace} chỉ phụ thuộc vào ma trận tích trong $D D^\top$, mở đường thay thế bằng một ma trận tương đồng (hoặc ma trận kề) tổng quát $W$.
+
+\textbf{Liên hệ với cắt đồ thị tối thiểu.} Với đồ thị trọng số $W$, hàm cắt tỉ lệ (\textit{Ratio Cut}) được định nghĩa là:
+\begin{equation}
+\label{eq:rcut}
+\mathrm{RCut}(Y; W) = \sum_{s=1}^{r} \frac{Y_{\cdot s}^\top W (\mathbf{1} - Y_{\cdot s})}{|Y_{\cdot s}|},
+\end{equation}
+tương đương với bài toán tối đa hóa vết trên ma trận âm Laplacian $-L = W - D_{\mathrm{deg}}$~\cite{dhillon2004kernel}:
+\begin{equation}
+\label{eq:rcut_trace}
+\max_{Y \in \mathbb{1}^{m \times r}} \mathrm{tr}\!\left(Z^\top (-L) Z\right), \quad Z = Y (Y^\top Y)^{-1/2}.
+\end{equation}
+
+\textbf{Bài toán tối ưu mật độ cụm trung bình của SpectACl.} Thay vì tối thiểu hóa số cạnh bị cắt giữa các cụm như~\eqref{eq:rcut}, SpectACl định nghĩa cụm tốt là đồ thị con cảm sinh có \textbf{bậc nút trung bình} (\textit{average node degree}) lớn nhất~\cite{hess2019spectacl}:
+\begin{equation}
+\label{eq:spectacl_obj}
+\max_{Y \in \mathbb{1}^{m \times r}} \mathrm{tr}\!\left(Y^\top W Y (Y^\top Y)^{-1}\right) = \sum_{s=1}^{r} \delta(Y_{\cdot s}, W),
+\end{equation}
+trong đó mật độ trung bình của cụm $s$ chính là \textbf{thương số Rayleigh} (\textit{Rayleigh quotient}) của vector chỉ báo $Y_{\cdot s}$:
+\begin{equation}
+\label{eq:rayleigh}
+\delta(Y_{\cdot s}, W) = \frac{Y_{\cdot s}^\top W Y_{\cdot s}}{\|Y_{\cdot s}\|_2^2} = \frac{1}{|Y_{\cdot s}|} \sum_{j : Y_{js} = 1} W_{j\cdot} Y_{\cdot s}.
+\end{equation}
+Trực giác của~\eqref{eq:spectacl_obj}--\eqref{eq:rayleigh} rất rõ ràng: nếu thêm vài điểm nhiễu có bậc thấp (hoặc một cầu nối mảnh) vào cụm $s$, mẫu số $|Y_{\cdot s}|$ tăng nhanh hơn tử số $Y_{\cdot s}^\top W Y_{\cdot s}$, làm giảm ngay mật độ trung bình $\delta(Y_{\cdot s}, W)$. Ngược lại, các cụm có mật độ khác nhau đều có thể được phát hiện đồng thời mà không cần ngưỡng $\text{minPts}$ cố định.
+
+\subsection{Kiến trúc và luồng dữ liệu tổng thể}
+Hình~\ref{fig:pipeline} trình bày sơ đồ kiến trúc tổng thể và luồng biến đổi dữ liệu của SpectACl cùng phiên bản chuẩn hóa SpectACl(N) và nhánh mở rộng Split-SpectACl do nhóm tự thiết kế bằng TikZ.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.65cm,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, thick, align=center, font=\footnotesize, minimum height=1.05cm, inner sep=5pt},
+    input/.style={box, fill=blue!8, text width=2.1cm},
+    graph/.style={box, fill=orange!10, text width=2.9cm},
+    spec/.style={box, fill=teal!10, text width=2.7cm},
+    proj/.style={box, fill=purple!10, text width=3.1cm},
+    ext/.style={box, draw=green!55!black, dashed, fill=green!8, text width=3.1cm},
+    outbox/.style={box, fill=gray!12, text width=2.2cm},
+    arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80}
+]
+\node[input] (data) {\textbf{Đầu vào}\\$D \in \mathbb{R}^{m\times n}$\\(hoặc đồ thị $W$)};
+\node[graph, right=of data] (adj) {\textbf{1. Xây dựng đồ thị $W$}\\$\epsilon$-graph (SpectACl)\\$k$-NN + $\tilde{W}$ (SpectACl(N))};
+\node[spec, right=of adj] (eig) {\textbf{2. Phân rã phổ cụt}\\$W \approx V^{(d)}\Lambda^{(d)}V^{(d)\top}$\\($d = 50$, ARPACK)};
+\node[proj, right=of eig] (proj) {\textbf{3. Phép chiếu không âm}\\$U_{jk} = |V^{(d)}_{jk}|\,|\lambda_k|^{1/2}$\\($U \in \mathbb{R}_+^{m \times d}$)};
+\node[outbox, right=of proj] (km) {\textbf{4. Hậu xử lý}\\$k$-means ($r$ cụm)\\$\Rightarrow Y \in \mathbb{1}^{m \times r}$};
+
+\node[ext, below=0.65cm of proj] (split) {\textbf{Mở rộng đề xuất (Phần IV--V)}\\$W_\alpha = D_{\mathrm{deg}}^{-\alpha}WD_{\mathrm{deg}}^{-\alpha}$ / SNN\\$S = [V^+\Lambda_+^p,\; V^-\Lambda_+^p] \in \mathbb{R}_+^{m\times 2d_+}$};
+
+\draw[arr] (data) -- (adj);
+\draw[arr] (adj) -- (eig);
+\draw[arr] (eig) -- (proj);
+\draw[arr] (proj) -- (km);
+\draw[arr, dashed, draw=green!55!black] (eig.south) |- (split.west);
+\draw[arr, dashed, draw=green!55!black] (split.east) -| (km.south);
+\end{tikzpicture}
+\caption{Sơ đồ kiến trúc tổng thể và luồng dữ liệu của thuật toán SpectACl / SpectACl(N) (nét liền) cùng nhánh cải tiến Split-SpectACl / chuẩn hóa phân số / trọng số lũy thừa do nhóm đề xuất (nét đứt).}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Phân tích chi tiết các thành phần kỹ thuật}
+Thuật toán SpectACl gồm bốn thành phần kế tiếp nhau (tóm tắt tại Thuật toán~\ref{alg:spectacl}). Với từng thành phần, ta làm rõ ba khía cạnh: \textit{nhiệm vụ}, \textit{lý do cần thiết}, và \textit{cơ chế toán học}.
+
+\textbf{Module 1: Xây dựng ma trận kề $W$ (và chuẩn hóa $\tilde{W}$).}
+\begin{itemize}
+    \item \textit{Thành phần này làm gì?} Chuyển đổi tập dữ liệu $D \in \mathbb{R}^{m\times n}$ thành đồ thị tương đồng thưa đối xứng $W \in \mathbb{R}_+^{m\times m}$ với $W_{jj}=0$.
+    \item \textit{Tại sao cần?} Để nắm bắt cấu trúc lân cận cục bộ phi lồi mà vẫn giữ được sự chênh lệch mật độ thực tế giữa các vùng dữ liệu.
+    \item \textit{Cơ chế toán học:} Với \textbf{SpectACl} chưa chuẩn hóa, $W$ là đồ thị láng giềng $\epsilon$: $W_{jl} = 1$ nếu $\|D_{j\cdot} - D_{l\cdot}\|_2 < \epsilon$ ($j \neq l$) và $0$ ngược lại, trong đó $\epsilon$ được chọn bằng quy tắc heuristic sao cho $90\%$ số điểm có ít nhất $10$ láng giềng. Với \textbf{SpectACl(N)}, trước hết xây dựng ma trận kề $k$-NN đối xứng $W_{\mathrm{knn}} = \frac{1}{2}(A + A^\top)$ ($k=10$), sau đó chuẩn hóa đối xứng:
+    \begin{equation}
+    \label{eq:sym_norm}
+    \tilde{W} = D_{\mathrm{deg}}^{-1/2} W_{\mathrm{knn}} D_{\mathrm{deg}}^{-1/2}, \quad D_{\mathrm{deg}} = \mathrm{diag}(W_{\mathrm{knn}}\mathbf{1}).
+    \end{equation}
+\end{itemize}
+
+\textbf{Module 2: Phân rã trị riêng cụt hạng $d$.}
+\begin{itemize}
+    \item \textit{Thành phần này làm gì?} Tính xấp xỉ hạng $d$ của ma trận kề $W \approx V^{(d)}\Lambda^{(d)}V^{(d)\top}$ ($d=50$ mặc định).
+    \item \textit{Tại sao cần?} Theo tính chất phổ của thương số Rayleigh~\cite{vonluxburg2007tutorial}, không gian con sinh bởi $d$ vector riêng ứng với $d$ trị riêng lớn nhất chỉ chứa các vector có mật độ tối thiểu $\delta(y, W) \ge \lambda_d$. Do đó, cắt cụt phổ giúp thu giảm không gian tìm kiếm xuống các cấu trúc mật độ cao và loại bỏ nhiễu nền mật độ thấp.
+    \item \textit{Cơ chế toán học:} Thay $W$ bằng xấp xỉ hạng $d$ vào~\eqref{eq:spectacl_obj} ta thu được bài toán xấp xỉ:
+    \begin{equation}
+    \label{eq:approx_obj}
+    \max_{Y \in \mathbb{1}^{m \times r}} \sum_{s=1}^{r} \frac{Y_{\cdot s}^\top V^{(d)} \Lambda^{(d)} V^{(d)\top} Y_{\cdot s}}{|Y_{\cdot s}|}.
+    \end{equation}
+    Đối chiếu với~\eqref{eq:kmeans_trace}, nếu bỏ qua dấu âm của $\lambda_k$, bài toán~\eqref{eq:approx_obj} có dạng tương đương với $k$-means trên ma trận $V^{(d)}(\Lambda^{(d)})^{1/2}$. Tuy nhiên, tác giả chỉ ra rằng chạy trực tiếp $k$-means trên $V^{(d)}$ có dấu gây ra rất nhiều cực tiểu cục bộ khi $d$ tăng do tính trực giao và sự pha trộn dấu dương--âm của các vector riêng.
+\end{itemize}
+
+\textbf{Module 3: Phép chiếu không âm tạo chỉ báo cụm mờ $U$.}
+\begin{itemize}
+    \item \textit{Thành phần này làm gì?} Thay toàn bộ phần tử vector riêng bằng trị tuyệt đối và nhân trọng số căn bậc hai trị tuyệt đối trị riêng:
+    \begin{equation}
+    \label{eq:proj_embedding}
+    U_{jk} = \left|V^{(d)}_{jk}\right|\,|\lambda_k|^{1/2}, \qquad 1 \le j \le m,\; 1 \le k \le d.
+    \end{equation}
+    \item \textit{Tại sao cần?} Một hướng thay thế tự nhiên để thu được chỉ báo cụm mờ không âm là phân rã ma trận không âm đối xứng (\textit{Symmetric NMF}), nhưng bài toán này thuộc lớp NP-khó~\cite{vavasis2009nmf}. Phép chiếu $u_j = |v_j|$ giải quyết vấn đề trong thời gian tuyến tính $O(md)$ mà vẫn bảo toàn cận dưới mật độ (Nhận xét~\ref{obs:obs1}), đồng thời gom không gian tìm kiếm của $k$-means vào góc phần tư không âm $\mathbb{R}_+^d$.
+    \item \textit{Cơ chế toán học:} Trọng số $|\lambda_k|^{1/2}$ tự động gán tầm quan trọng lớn hơn cho các chế độ phổ mật độ cao và làm suy giảm các chế độ đuôi mật độ thấp (đặc biệt hiệu quả trong SpectACl chưa chuẩn hóa).
+\end{itemize}
+
+\textbf{Module 4: Hậu xử lý bằng $k$-means.}
+\begin{itemize}
+    \item \textit{Thành phần này làm gì?} Chạy $k$-means trên $m$ hàng của ma trận nhúng $U \in \mathbb{R}_+^{m\times d}$ để thu được phân hoạch rời rạc $Y \in \mathbb{1}^{m\times r}$.
+    \item \textit{Tại sao cần và cơ chế toán học:} Theo~\eqref{eq:kmeans_trace}, $k$-means trên $U$ tối đa hóa $\mathrm{tr}(Y^\top U U^\top Y (Y^\top Y)^{-1})$, tương ứng với việc thay $W$ trong~\eqref{eq:spectacl_obj} bằng ma trận tương đồng không âm xấp xỉ $U U^\top$. (Tại Mục~\ref{sec:critical}, chúng tôi sẽ phân tích phê bình chặt chẽ lỗ hổng toán học trong lập luận ``cận trên'' của bước này.)
+\end{itemize}
+
+\begin{algorithm}[!t]
+\caption{Thuật toán SpectACl / SpectACl(N)~\cite{hess2019spectacl}}
+\label{alg:spectacl}
+\begin{algorithmic}[1]
+\Require Dữ liệu $D \in \mathbb{R}^{m\times n}$ (hoặc đồ thị $W$), số cụm $r$, số chiều phổ $d$ (mặc định $50$), cờ chuẩn hóa $\mathrm{norm}$, bán kính $\epsilon$ (hoặc số láng giềng $k=10$).
+\Ensure Nhãn cụm $y \in \{1,\dots,r\}^m$.
+\If{đầu vào là $D$}
+    \State Nếu $\mathrm{norm} = \text{False}$: ước lượng $\epsilon$ (90\% điểm có $\ge 10$ láng giềng) và tạo đồ thị $\epsilon$-láng giềng $W$.
+    \State Nếu $\mathrm{norm} = \text{True}$: tạo đồ thị $k$-NN đối xứng $W_{\mathrm{knn}} = \frac{1}{2}(A+A^\top)$ và tính $\tilde{W} = D_{\mathrm{deg}}^{-1/2}W_{\mathrm{knn}}D_{\mathrm{deg}}^{-1/2}$; gán $W \gets \tilde{W}$.
+\EndIf
+\State Tính phân rã trị riêng cụt hạng $d$: $W \approx V^{(d)}\Lambda^{(d)}V^{(d)\top}$ bằng thuật toán Lanczos/ARPACK.
+\State Tạo ma trận nhúng không âm $U \in \mathbb{R}_+^{m\times d}$ với $U_{jk} = |V^{(d)}_{jk}|\,|\lambda_k|^{1/2}$.
+\State Chạy $k$-means với $r$ cụm trên các hàng của $U$ để thu phân hoạch $Y \in \mathbb{1}^{m\times r}$.
+\State \Return Nhãn cụm $y$ suy từ $Y$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Tính chất lý thuyết và diễn giải trực quan}
+Trụ cột lý thuyết của bài báo là \textbf{Nhận xét~1}~\cite{hess2019spectacl}, được phát biểu lại chính xác (có bổ sung giả thiết không âm $W \ge 0$ cần thiết cho phép chứng minh):
+
+\begin{observation}[Bảo toàn mật độ dưới phép chiếu không âm~\cite{hess2019spectacl}]
+\label{obs:obs1}
+Cho $W \in \mathbb{R}_+^{m \times m}$ là ma trận thực đối xứng có các phần tử không âm, và $v \in \mathbb{R}^m$ là một vector riêng ứng với trị riêng $\lambda$ của $W$ ($Wv = \lambda v$). Phân tách $v = v^+ - v^-$ với $v^+, v^- \in \mathbb{R}_+^m$. Khi đó, vector không âm $u = v^+ + v^- = |v|$ thỏa mãn:
+\begin{equation}
+\label{eq:obs1}
+\delta(u, W) \ge |\lambda|.
+\end{equation}
+\end{observation}
+
+\textit{Chứng minh và trực giác.} Áp dụng bất đẳng thức tam giác cho từng tọa độ $j \in \{1,\dots,m\}$, kết hợp giả thiết $W_{jl} \ge 0$:
+\begin{equation}
+\label{eq:obs1_proof}
+|\lambda|\,|v_j| = |W_{j\cdot} v| = \left|\sum_{l=1}^{m} W_{jl} v_l\right| \le \sum_{l=1}^{m} W_{jl} |v_l| = (Wu)_j.
+\end{equation}
+Do $u_j = |v_j| \ge 0$, bất đẳng thức~\eqref{eq:obs1_proof} cho $Wu \ge |\lambda| u$ theo từng thành phần. Nhân trái cả hai vế với $u^\top \ge 0$ và chia cho $\|u\|_2^2 > 0$, ta thu được $\delta(u, W) = \frac{u^\top W u}{\|u\|_2^2} \ge |\lambda|$.
+
+Về mặt trực quan, bất đẳng thức~\eqref{eq:obs1_proof} giải thích rằng sự triệt tiêu dấu giữa các phần tử dương và âm trong $v$ chỉ có thể làm \textit{giảm} biên độ nội tích $W_{j\cdot}v$. Khi bỏ dấu thành $u = |v|$, toàn bộ các láng giềng cùng cộng hưởng dương, nên các điểm có giá trị $|v_j|$ lớn tập trung thành từng vùng cục bộ có mật độ cao và mờ dần theo biên cụm (xem Hình~\ref{fig:fig2_eigs} tại Mục~\ref{sec:exp_main}). Quan trọng hơn, các vector chiếu $|V_{\cdot k}|$ không còn trực giao mà cung cấp nhiều ``góc nhìn'' chồng lấp lên cùng các cụm dày đặc, giúp $k$-means nhận diện cấu trúc ổn định ngay cả khi $d$ lớn.
+
+\subsection{Phân tích độ phức tạp tính toán}
+Gọi $E = \mathrm{nnz}(W)$ là số phần tử khác không của ma trận kề thưa, $T$ là số vòng lặp của bộ giải Lanczos/ARPACK, và $I$ là số vòng lặp của $k$-means.
+\begin{itemize}
+    \item \textbf{Xây dựng đồ thị:} Với cấu trúc cây không gian (\textit{KD-tree}/\textit{Ball-tree}) ở số chiều thấp $n$, chi phí là $O(m \log m)$; ở số chiều cao ($n = 784$), tìm kiếm láng giềng chính xác tốn $O(m^2 n)$ thời gian và $O(E)$ bộ nhớ thưa.
+    \item \textbf{Phân rã phổ cụt hạng $d$:} Mỗi bước nhân ma trận--vector tốn $O(E)$, tổng cộng $O(T d E + T m d^2)$ thời gian và $O(E + md)$ bộ nhớ.
+    \item \textbf{Phép chiếu và $k$-means:} Chiếu $U$ tốn $O(md)$; $k$-means với $r$ cụm trong không gian $d$ chiều tốn $O(I m r d)$.
+\end{itemize}
+Bảng~\ref{tab:complexity} đối chiếu độ phức tạp của SpectACl với các thuật toán tiền nhiệm: SpectACl đắt hơn SC một hệ số nhỏ ở bước phổ do dùng $d=50 > r$, nhưng rẻ hơn đáng kể so với RSC (do RSC phải chạy lại phân rã trị riêng ở mỗi vòng lặp $L_{\mathrm{rsc}}$ cập nhật đồ thị) và tránh hoàn toàn độ phức tạp NP-khó của SymNMF.
+
+\begin{table}[!t]
+\centering
+\caption{So sánh độ phức tạp thời gian và không gian với các phương pháp tiền nhiệm.}
+\label{tab:complexity}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Thuật toán} & \textbf{Độ phức tạp thời gian} & \textbf{Bộ nhớ} \\
+\midrule
+$k$-means & $O(I m r n)$ & $O(mn)$ \\
+DBSCAN & $O(m \log m)$ -- $O(m^2 n)$ & $O(m + E)$ \\
+SC & $O(C_{\mathrm{graph}} + T r E + I m r^2)$ & $O(E + mr)$ \\
+RSC & $O(C_{\mathrm{graph}} + L_{\mathrm{rsc}}(T r E + E \log E))$ & $O(E + mr)$ \\
+\textbf{SpectACl / (N)} & $O(C_{\mathrm{graph}} + T d E + T m d^2 + I m r d)$ & $O(E + md)$ \\
+\textbf{Split-SpectACl} & $O(C_{\mathrm{graph}} + T d E + T m d^2 + 2 I m r d)$ & $O(E + 2md)$ \\
+\bottomrule
+\end{tabular}
+\end{table}

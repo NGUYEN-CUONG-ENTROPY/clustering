@@ -1,0 +1,58 @@
+\begin{abstract}
+Bài toán phân cụm dữ liệu có cấu trúc hình học phi lồi (\textit{nonconvex clustering}) trong môi trường nhiễu và mật độ không đồng nhất là một thách thức kinh điển của học không giám sát (\textit{unsupervised learning}). Nghiên cứu này thực hiện phân tích lý thuyết chuyên sâu, đánh giá phê bình và tái hiện hoàn toàn từ đầu (\textit{from scratch}) thuật toán \textbf{SpectACl} (\textit{Spectral Averagely-dense Clustering}) do Hess cùng cộng sự đề xuất tại hội nghị AAAI-19~\cite{hess2019spectacl}. Về mặt lý thuyết, chúng tôi hệ thống hóa đầy đủ mô hình tối ưu mật độ cụm trung bình thông qua thương số Rayleigh (\textit{Rayleigh quotient}), phân tích trực giác của phép chiếu không âm trên vector riêng, đồng thời chỉ ra các lỗ hổng hình thức chưa được thảo luận trong bài báo gốc: giả thiết không âm $W \ge 0$ bị bỏ sót trong Nhận xét~1, chiều lập luận ngược của cận trên tối ưu cho bước hậu xử lý $k$-means, sự mập mờ giữa tiêu chí chọn trị riêng đại số và trị tuyệt đối, cùng hiện tượng sụp đổ dấu (\textit{sign-collapse}) trên dữ liệu đối xứng. Về mặt thực nghiệm, chúng tôi cài đặt lại toàn bộ SpectACl, SpectACl(N) và các phương pháp đối chiếu (SC, DBSCAN, RSC) bằng Python, tái hiện đầy đủ các thí nghiệm tổng hợp (Hình~1--5) và thực tế (Pulsar, Sloan, SNAP và tập con phân tầng MNIST 10k) theo phạm vi cốt lõi, đánh giá bằng bốn độ đo có nhãn (ACC, Macro F-measure, NMI, ARI) kèm độ lệch tương đối và phân tích sai lệch. Hơn nữa, chúng tôi đề xuất và kiểm chứng ba hướng mở rộng có cơ sở toán học---Split-SpectACl, chuẩn hóa bậc phân số $W_\alpha = D^{-\alpha}WD^{-\alpha}$ kết hợp đồ thị láng giềng chung (SNN), và trọng số khuếch tán lũy thừa $|\lambda_k|^p$---thông qua bốn thực nghiệm khảo sát thành phần (\textit{ablation study}) cùng đánh giá tổng quát hóa trên hai bộ dữ liệu mới ngoài bài báo gốc là Fashion-MNIST (10k) và mạng trích dẫn Cora.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Phân cụm phổ, phân cụm dựa trên mật độ, SpectACl, thương số Rayleigh, nghiên cứu ablation, tái hiện thực nghiệm.
+\end{IEEEkeywords}
+
+\section{Giới thiệu}
+\label{sec:intro}
+
+\subsection{Bối cảnh và bài toán được giải quyết}
+Phân cụm (\textit{clustering}) là một trong những nhiệm vụ nền tảng nhất của khai thác dữ liệu (\textit{data mining}), nhằm phân hoạch một tập gồm $m$ đối tượng không có nhãn thành $r$ nhóm sao cho các phần tử trong cùng một cụm có độ tương đồng cao, trong khi các phần tử thuộc những cụm khác nhau có độ tương đồng thấp. Trong thực tế, các bài toán ứng dụng quan trọng hiếm khi sở hữu các cụm hình cầu rời rạc lý tưởng; thay vào đó, dữ liệu thường mang hình dạng \textbf{phi lồi} (\textit{nonconvex}), pha trộn \textbf{nhiễu ngoại lai} (\textit{noise/outliers}) và có \textbf{mật độ phân bố biến thiên mạnh} giữa các cụm (\textit{varying densities}).
+
+Để hình dung trực quan tầm quan trọng của bài toán, hãy xét hai tình huống thực tiễn tiêu biểu:
+\begin{enumerate}
+    \item \textbf{Phân tích ảnh y tế và thiên văn học:} Trên ảnh chụp cắt lớp mô sinh học hoặc dữ liệu khảo sát tín hiệu sao xung (\textit{pulsar}), cấu trúc cần phát hiện thường có dạng vành khuyên, dải cong hoặc tập điểm tín hiệu dày đặc nằm chìm giữa nền nhiễu thưa thớt rộng lớn. Các phương pháp dựa trên khoảng cách tâm cụm sẽ cắt ngang cấu trúc hình học tự nhiên này.
+    \item \textbf{Phát hiện cộng đồng trên mạng xã hội và mạng tổ chức:} Hai cộng đồng nghiên cứu hoặc phòng ban độc lập có mật độ liên kết nội bộ rất khác nhau (một nhóm nhỏ gắn kết chặt chẽ, một nhóm lớn liên kết thưa hơn) nhưng lại tồn tại một vài liên kết nhiễu bắc cầu giữa hai cộng đồng. Một thuật toán phân cụm đáng tin cậy phải đồng thời tách bạch được hai cụm có mật độ chênh lệch mà không bị đánh lừa bởi các ``cầu nhiễu'' (\textit{noise bridges}) mỏng manh.
+\end{enumerate}
+
+Bài báo \textit{The SpectACl of Nonconvex Clustering: A Spectral Approach to Density-Based Clustering}~\cite{hess2019spectacl} đặt ra bài toán trọng tâm: \textit{làm thế nào thiết kế một khung phân cụm phi lồi vừa bền vững trước cầu nhiễu như phân cụm theo mật độ, vừa tự động thích ứng với các cụm có mật độ khác nhau và giữ được sự đơn giản, hiệu quả tính toán của phân cụm phổ?}
+
+\subsection{Hạn chế của các phương pháp tiền nhiệm}
+Trước SpectACl, lĩnh vực phân cụm dữ liệu phi lồi chủ yếu được dẫn dắt bởi hai trường phái đối lập cùng một số mở rộng bền vững gần đây. Dưới đây là phân tích cụ thể ý tưởng cốt lõi, hạn chế kỹ thuật và bất cập thực tế của các phương pháp tiền nhiệm trọng yếu mà bài báo~\cite{hess2019spectacl} đối chiếu:
+
+\textbf{1) Phân cụm $k$-means~\cite{lloyd1982kmeans}:}
+\begin{itemize}
+    \item \textit{Ý tưởng cốt lõi:} Tối thiểu hóa tổng bình phương khoảng cách từ mỗi điểm dữ liệu đến tâm cụm gần nhất thông qua tối ưu luân phiên (\textit{alternating minimization}).
+    \item \textit{Hạn chế và bất cập thực tế:} Đường biên quyết định tạo thành một phân hoạch Voronoi nên chỉ nhận diện được các cụm có dạng \textbf{lồi}. Khi đối mặt với dữ liệu hình lưỡi liềm hoặc hai vòng tròn đồng tâm, $k$-means thất bại hoàn toàn do tâm của hai vòng tròn trùng nhau.
+\end{itemize}
+
+\textbf{2) Phân cụm phổ (\textit{Spectral Clustering} -- SC)~\cite{shi2000ncut,ng2001spectral,vonluxburg2007tutorial}:}
+\begin{itemize}
+    \item \textit{Ý tưởng cốt lõi:} Biểu diễn dữ liệu dưới dạng đồ thị tương đồng $W$, sau đó nới lỏng bài toán cắt đồ thị tối thiểu chuẩn hóa (\textit{Ratio Cut} hoặc \textit{Normalized Cut}) thành bài toán trị riêng trên ma trận Laplacian $L$, rồi dùng $k$-means rời rạc hóa các vector riêng hàng đầu.
+    \item \textit{Hạn chế:} SC kế thừa điểm yếu cố hữu của nguyên lý \textbf{cắt tối thiểu} (\textit{minimum cut}): chỉ cần một số ít điểm nhiễu tạo thành cầu nối giữa hai cụm dày đặc, phép cắt tối thiểu dễ dàng hợp nhất hai cụm thành một hoặc cắt đôi cả hai cụm để đạt chi phí cắt thấp hơn. Ngoài ra, nghiệm liên tục của bài toán nới lỏng có thể phân kỳ xa so với nghiệm rời rạc tối ưu, và việc dùng $k$-means để nhị phân hóa vector riêng chưa có chứng minh lý thuyết chặt chẽ~\cite{vonluxburg2007tutorial}.
+    \item \textit{Bất cập thực tế:} Trên bài toán hai vòng tròn đồng tâm với mức nhiễu nhẹ (\texttt{noise = 0.1}), SC cắt ngang cả hai vòng tròn thành hai nửa trái--phải thay vì tách vòng trong và vòng ngoài.
+\end{itemize}
+
+\textbf{3) DBSCAN (\textit{Density-Based Spatial Clustering of Applications with Noise})~\cite{ester1996dbscan}:}
+\begin{itemize}
+    \item \textit{Ý tưởng cốt lõi:} Định nghĩa cụm là các thành phần liên thông cực đại gồm những điểm lõi (\textit{core points}) có tối thiểu $\text{minPts}$ láng giềng trong bán kính $\epsilon$, đồng thời đánh dấu các điểm thưa là nhiễu.
+    \item \textit{Hạn chế:} DBSCAN áp đặt \textbf{một ngưỡng mật độ toàn cục duy nhất} $(\epsilon, \text{minPts})$ cho toàn bộ không gian dữ liệu. Vì vậy, thuật toán gặp khó khăn nghiêm trọng khi các cụm có mật độ khác nhau và thể hiện sự chuyển pha đột ngột trước những thay đổi rất nhỏ của tham số.
+    \item \textit{Bất cập thực tế:} Trên hai vòng tròn đồng tâm chứa cùng số điểm (vòng trong có chu vi nhỏ hơn nên mật độ cao hơn đáng kể so với vòng ngoài), chỉ cần tăng $\text{minPts}$ thêm đúng một đơn vị (từ $25$ lên $26$) có thể làm DBSCAN chuyển đột ngột từ việc gộp toàn bộ dữ liệu thành một cụm duy nhất sang xé nát dữ liệu thành nhiều mảnh nhỏ kèm tỷ lệ nhiễu cao~\cite{hess2019spectacl}.
+\end{itemize}
+
+\textbf{4) Phân cụm phổ bền vững (\textit{Robust Spectral Clustering} -- RSC)~\cite{bojchevski2017rsc}:}
+\begin{itemize}
+    \item \textit{Ý tưởng cốt lõi:} Mô hình hóa ma trận kề quan sát như tổng của đồ thị sạch và ma trận cạnh nhiễu thưa ($A = G + S$), đồng thời ràng buộc bậc tối thiểu của các nút nhằm kết hợp tư tưởng mật độ với học biểu diễn đồ thị luân phiên.
+    \item \textit{Hạn chế và bất cập thực tế:} Phải tính phân rã trị riêng cụt lặp đi lặp lại trong mỗi vòng cập nhật đồ thị, làm tăng mạnh chi phí tính toán trên dữ liệu lớn, đồng thời đưa thêm siêu tham số ràng buộc độ thưa/bậc tối thiểu khó tinh chỉnh.
+\end{itemize}
+
+\subsection{Các đóng góp chính của bài báo gốc}
+Theo phân tích và diễn giải của nhóm, các đóng góp của Hess cùng cộng sự~\cite{hess2019spectacl} được phân tách rõ thành ba nhóm:
+\begin{enumerate}
+    \item \textbf{Đóng góp lý thuyết:} Chuyển dịch mục tiêu phân cụm phổ từ \textit{cắt tối thiểu} sang \textbf{tối đa hóa mật độ cụm trung bình} biểu diễn bằng tổng các thương số Rayleigh trên đồ thị con cảm sinh; chứng minh \textbf{Nhận xét~1} khẳng định phép chiếu trị tuyệt đối $u = |v|$ chuyển vector riêng thành chỉ báo cụm mờ không âm mà vẫn bảo toàn cận dưới mật độ $\delta(u, W) \ge |\lambda|$; thiết lập liên kết hình thức giữa tối ưu hóa hàm mục tiêu mật độ và bước phân cụm $k$-means trên không gian nhúng phổ.
+    \item \textbf{Đóng góp kỹ thuật:} Đề xuất thuật toán \textbf{SpectACl} (dùng đồ thị láng giềng $\epsilon$ chưa chuẩn hóa) và biến thể chuẩn hóa \textbf{SpectACl(N)} (dùng đồ thị $k$-NN chuẩn hóa đối xứng) chỉ với 4 bước đại số tuyến tính đơn giản, loại bỏ hoàn toàn tham số nhạy cảm $\text{minPts}$ của DBSCAN nhờ tự động xác định ngưỡng mật độ từng cụm thông qua phổ trị riêng, cùng quy tắc thực nghiệm chọn $\epsilon$ (bán kính nhỏ nhất để $90\%$ điểm có ít nhất $10$ láng giềng).
+    \item \textbf{Đóng góp thực nghiệm:} Chứng minh khả năng chống nhiễu vượt trội và độ ổn định tham số cao trên ba bộ dữ liệu tổng hợp biến thiên nhiễu/tham số và bốn bộ dữ liệu thực tế đa lĩnh vực (Pulsar, Sloan, MNIST, SNAP), kèm phát hiện định tính thú vị rằng SpectACl không chuẩn hóa trên MNIST gom cụm theo phong cách nét chữ thay vì chữ số.
+\end{enumerate}

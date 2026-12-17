@@ -1,0 +1,66 @@
+\documentclass[conference]{IEEEtran}
+
+% Vietnamese Unicode support with IEEE Times-compatible font via XeTeX/Tectonic
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
+\usepackage[hidelinks]{hyperref}
+
+% Consistent formal Vietnamese IEEE labels
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\proofname}{Chứng minh}
+\renewcommand{\appendixname}{Phụ lục}
+\floatname{algorithm}{Thuật toán}
+\renewcommand{\algorithmicrequire}{\textbf{Đầu vào:}}
+\renewcommand{\algorithmicensure}{\textbf{Đầu ra:}}
+
+% Theorem environments in formal Vietnamese
+\newtheorem{observation}{Nhận xét}
+\newtheorem{theorem}{Định lý}
+\newtheorem{proposition}{Mệnh đề}
+
+% Better line-breaking for Vietnamese prose in narrow IEEE columns
+\sloppy
+
+\begin{document}
+
+\title{Phân tích Phê bình, Tái hiện Thực nghiệm và Mở rộng Thuật toán SpectACl cho Bài toán Phân cụm Phi lồi}
+
+\author{
+\IEEEauthorblockN{Nguyễn Tiến Cường\IEEEauthorrefmark{1} và Phạm Trần Anh Quân\IEEEauthorrefmark{2}}
+\IEEEauthorblockA{Bộ môn Khoa học Máy tính -- Đồ án Môn học Khai thác Dữ liệu và Ứng dụng\\
+\IEEEauthorrefmark{1}MSSV: 24127337 (Phân tích phương pháp, cài đặt lõi \& tái hiện thực nghiệm chính)\\
+\IEEEauthorrefmark{2}MSSV: 24127226 (Phân tích phê bình, nghiên cứu ablation, mở rộng \& tập dữ liệu mới)}
+}
+
+\maketitle
+
+\input{sections/01_abstract_intro}
+\input{sections/02_method}
+\input{sections/03_critical}
+\input{sections/04_main_exp}
+\input{sections/05_ablation_new}
+\input{sections/06_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\input{sections/07_appendix}
+
+\end{document}

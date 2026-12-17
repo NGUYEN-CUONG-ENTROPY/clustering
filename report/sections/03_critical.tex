@@ -1,0 +1,75 @@
+\section{Phân tích Phê bình Bài báo}
+\label{sec:critical}
+
+Phần này trình bày đánh giá độc lập mang tính phê bình (\textit{critical thinking}) về cả nền tảng toán học lẫn thiết kế thực nghiệm của bài báo~\cite{hess2019spectacl}, làm cơ sở trực tiếp cho các thực nghiệm ablation và mở rộng ở Mục~\ref{sec:ablation_new}.
+
+\subsection{Các điểm mạnh nổi bật}
+\begin{enumerate}
+    \item \textbf{Loại bỏ tham số mật độ toàn cục và xử lý tự nhiên cụm đa mật độ:} Bằng cách chuyển ngưỡng mật độ vào phổ trị riêng của ma trận kề, SpectACl khắc phục điểm yếu chí tử của DBSCAN. Thực nghiệm trên \textit{two circles} (Hình~\ref{fig:fig1_pathology}) xác nhận SpectACl tách chuẩn xác hai vòng có mật độ chênh lệch mạnh mà không cần dò tham số $\text{minPts}$.
+    \item \textbf{Kháng cầu nhiễu vượt trội so với nguyên lý cắt tối thiểu:} Nhờ hàm mục tiêu mật độ trung bình~\eqref{eq:spectacl_obj}, các liên kết nhiễu thưa nối giữa hai cụm dày không đủ làm thay đổi các vector riêng mật độ hàng đầu. Điều này được khẳng định qua đường cong suy giảm $F$-measure theo nhiễu (Hình~\ref{fig:fig3_noise}) và kết quả vượt trội trên bộ dữ liệu thiên văn nhiễu mạnh Pulsar.
+    \item \textbf{Đơn giản, giải được trong thời gian đa thức và linh hoạt đầu vào:} Khác với SymNMF (NP-khó) hay RSC (phân rã trị riêng lặp), SpectACl chỉ cần một lần gọi \texttt{eigsh} thưa, dễ cài đặt trong vài chục dòng mã và chạy trực tiếp trên ma trận kề thuần túy không có đặc trưng (như SNAP, Cora).
+    \item \textbf{Ổn định cao trước siêu tham số trong cấu hình chưa chuẩn hóa:} Như Hình~\ref{fig:fig5_params} thể hiện, SpectACl chưa chuẩn hóa duy trì hiệu năng gần như phẳng trên dải rộng của $\epsilon$ và đặc biệt không bị thoái hóa khi $d$ tăng đến $150$, vì các vector riêng đuôi có trị riêng nhỏ tự động bị triệt tiêu bởi trọng số $|\lambda_k|^{1/2}$.
+\end{enumerate}
+
+\subsection{Hạn chế, lỗ hổng lý thuyết và điểm yếu chưa giải quyết}
+Qua kiểm định chặt chẽ từng bước chứng minh và bảng kết quả của bài báo~\cite{hess2019spectacl}, chúng tôi phát hiện \textbf{năm hạn chế cốt lõi} mà tác giả chưa giải quyết hoặc trình bày chưa chính xác:
+
+\textbf{Hạn chế 1 (Thiếu giả thiết $W \ge 0$ trong Nhận xét~1):} Bài báo phát biểu Nhận xét~1 cho ``mọi ma trận thực đối xứng $W$'', nhưng phương trình~(9) của bài báo viết $|\sum_l W_{jl}v_l| \le \sum_l W_{jl}|v_l|$. Bất đẳng thức này \textbf{sai nếu $W$ chứa phần tử âm} (khi đó vế phải phải là $\sum_l |W_{jl}||v_l|$). Ngoài ra, dòng kế tiếp viết $Wu \ge \lambda u$ thay vì $Wu \ge |\lambda| u$ (cần thiết để suy ra $\delta(u) \ge |\lambda|$ khi $\lambda < 0$).
+
+\textbf{Hạn chế 2 (Lập luận ``cận trên'' cho $k$-means bị ngược chiều tối ưu):} Đây là lỗ hổng lý thuyết nghiêm trọng nhất tại trang~5 của bài báo. Với $d=m$ và $W \ge 0$, ta có:
+\begin{equation}
+\label{eq:upper_bound_gap}
+(U U^\top)_{jl} = \sum_{k=1}^{m} |\lambda_k|\,|V_{jk}|\,|V_{lk}| \ge \left|\sum_{k=1}^{m} \lambda_k V_{jk} V_{lk}\right| = W_{jl},
+\end{equation}
+suy ra $\mathrm{tr}(Y^\top U U^\top Y (Y^\top Y)^{-1}) \ge \mathrm{tr}(Y^\top W Y (Y^\top Y)^{-1})$. Tuy nhiên: (i) bài báo viết nhầm rằng các bước SpectACl thực hiện \textit{``tối thiểu hóa một cận trên''} (\textit{minimization of an upper bound}), trong khi chạy $k$-means trên $U$ thực chất là \textbf{tối đa hóa} vết $\mathrm{tr}(Y^\top U U^\top Y (Y^\top Y)^{-1})$; (ii) nghiêm trọng hơn, đối với bài toán \textbf{tối đa hóa} hàm mục tiêu $f(Y)$, việc \textbf{tối đa hóa một cận trên} $g(Y) \ge f(Y)$ không đảm bảo tăng $f(Y)$ (nguyên lý \textit{Minorization-Maximization} yêu cầu tối đa hóa một \textit{cận dưới} $h(Y) \le f(Y)$). Vì vậy, chứng minh tính hợp thức toán học của bước $k$-means trong bài báo thực chất chưa chặt chẽ như tuyên bố.
+
+\textbf{Hạn chế 3 (Mập mờ phổ trị riêng \texttt{LA}/\texttt{LM}, nhận định sai về phổ $\tilde{W}$ và liên hệ Ratio Cut):} Mục~2 định nghĩa phân rã cụt theo $|\lambda_k|$ lớn nhất (\texttt{LM}), trong khi Mục~3.1 lập luận theo $\lambda_k$ lớn nhất đại số (\texttt{LA}) và in nhầm $U = V^{(r)}(\Lambda^{(r)})^{1/2}$ ngay sau Eq.~(8). Tại Mục~4.1 (trang~6), tác giả khẳng định trị riêng của ma trận kề chuẩn hóa nằm trong $[0, 1]$, điều này không đúng tổng quát: vì $\mathrm{tr}(\tilde{W}) = 0$, phổ của $\tilde{W}$ nằm trong $[-1, 1]$ và luôn tồn tại trị riêng âm. Hơn nữa, tuyên bố Objective~(6) với $\tilde{W}$ tương đương Ratio Cut là chưa chính xác: $I - \tilde{W} = L_{\mathrm{sym}}$ tương ứng Normalized Cut chỉ khi dùng ma trận chỉ báo có trọng số bậc $D_{\mathrm{deg}}^{1/2}Y(Y^\top D_{\mathrm{deg}}Y)^{-1/2}$, chứ không phải $Y(Y^\top Y)^{-1/2}$ không trọng số (trừ đồ thị đều). Cuối cùng, công thức $F$-measure (trang~6) in thiếu hệ số trung bình $\frac{1}{r}$ dù văn bản khẳng định $F \in [0, 1]$.
+
+\textbf{Hạn chế 4 (Hiện tượng sụp đổ dấu -- \textit{Sign-Collapse} trên dữ liệu đối xứng):} Khi hai cụm có tính đối xứng tạo nên cặp trị riêng suy biến và vector riêng trái dấu ($v_j = +c$ ở cụm~1, $v_l = -c$ ở cụm~2), phép chiếu $|v|$ ánh xạ cả hai cụm vào cùng một tọa độ ($|v_j| = |v_l| = c$), làm nhân cảm sinh $(UU^\top)_{jl} = \sum_k |\lambda_k||V_{jk}V_{lk}|$ gán độ tương đồng cực đại cho hai cụm trái dấu! Bài báo ghi nhận thất bại này trên \textit{noiseless Two Moons} ($F \approx 0.50$) nhưng bỏ qua với lý do ``hiếm gặp trong thực tế''.
+
+\textbf{Hạn chế 5 (Trộn lẫn yếu tố thực nghiệm trong Bảng~2 và nhiễu phổ đuôi của SpectACl(N)):} Ở Bảng~2, \texttt{SpectACl} thất bại trên MNIST ($\text{NMI}=0.339$ so với $0.756$ của \texttt{SpectACl(N)}), ngược lại \texttt{SpectACl(N)} sụp đổ trên Pulsar ($\text{NMI}=0.005$ so với $0.151$) và SNAP ($0.104$ so với $0.232$). Bài báo thay đổi đồng thời cả \textit{loại đồ thị} ($\epsilon$ vs. $k$-NN) lẫn \textit{chuẩn hóa bậc} ($\alpha=0$ vs. $\alpha=0.5$) mà không thực hiện ablation tách riêng hai yếu tố. Đồng thời, trong \texttt{SpectACl(N)}, trị riêng đuôi nằm trong $[0.40, 0.54]$ có căn bậc hai $[0.63, 0.73]$ gần bằng $1.0$, bơm nhiễu trực tiếp vào $k$-means khi $d$ lớn.
+
+\subsection{Các giả định tiềm ẩn về dữ liệu đầu vào}
+\begin{itemize}
+    \item \textbf{Biết trước số cụm $r$:} Giống $k$-means và SC, SpectACl yêu cầu cung cấp chính xác $r$, không tự suy diễn số cụm như DBSCAN.
+    \item \textbf{Khoảng cách Euclid trong không gian gốc có ý nghĩa mật độ:} Trên không gian chiều cao ($n = 784$ ở MNIST và Fashion-MNIST), hiện tượng tập trung khoảng cách (\textit{curse of dimensionality}) khiến quả cầu bán kính $\epsilon$ gom mạnh các ảnh ``nét mảnh/ít điểm ảnh sáng'' vào cùng cụm mật độ cao, dẫn tới phân cụm theo độ đậm nét thay vì nhãn ngữ nghĩa.
+    \item \textbf{Mật độ cụm đồng biến với phân lớp đích:} Giả định này phù hợp với phát hiện tín hiệu hiếm trên nền nhiễu (Pulsar), nhưng bất hợp lý khi các lớp thực sự nằm trên các đa tạp có mật độ nội tại khác biệt mạnh hoặc chồng lấn theo đặc trưng hình thức.
+    \item \textbf{Quy tắc heuristic $\epsilon$ ($90\%$ điểm có $\ge 10$ láng giềng):} Giả định tỷ lệ điểm ngoại lai dưới $10\%$ và mọi cụm thực đều có kích thước lớn hơn $10$; giả định này dễ bị vi phạm trên dữ liệu cực mất cân bằng hoặc đồ thị nhiều thành phần nhỏ.
+\end{itemize}
+
+\subsection{Các hướng nghiên cứu mở rộng có chứng minh toán học}
+Từ các lỗ hổng trên, nhóm đề xuất \textbf{ba hướng mở rộng trực tiếp} và kiểm chứng thực nghiệm tại Mục~\ref{sec:ablation_new}:
+
+\textbf{Hướng 1: Split-SpectACl (Khắc phục sụp đổ dấu với cận trên chặt hơn).} Thay vì gộp $u = v^+ + v^-$, ta lọc các trị riêng dương $\lambda_k > 0$ (\texttt{which='LA'}) và tách mỗi vector riêng thành hai cột không âm trực giao:
+\begin{equation}
+\label{eq:split_embedding}
+S = \left[\, V^+ \Lambda_+^{1/2},\;\; V^- \Lambda_+^{1/2} \,\right] \in \mathbb{R}_+^{m \times 2d_+}.
+\end{equation}
+Ta chứng minh được một kết quả mạnh hơn Nhận xét~1:
+
+\begin{theorem}[Bảo toàn mật độ riêng phần và cận trên chặt của Split-SpectACl]
+\label{thm:split}
+Cho $W \in \mathbb{R}_+^{m\times m}$ đối xứng không âm và $Wv = \lambda v$ với $\lambda > 0$. Phân tách $v = v^+ - v^-$ ($v^+, v^- \in \mathbb{R}_+^m$, $(v^+)^\top v^- = 0$). Khi đó:
+\begin{enumerate}
+    \item Nếu $v^+ \neq 0$ thì $\delta(v^+, W) \ge \lambda$; tương tự nếu $v^- \neq 0$ thì $\delta(v^-, W) \ge \lambda$.
+    \item Nhân cảm sinh $(SS^\top)_{jl} = \sum_{\lambda_k > 0} \lambda_k \max(V_{jk} V_{lk}, 0)$ thỏa mãn $0 \le (SS^\top)_{jl} \le (UU^\top)_{jl}$ theo từng phần tử, đồng thời triệt tiêu độ tương đồng giả tạo giữa các điểm trái dấu ($V_{jk}V_{lk} < 0 \Rightarrow \max(V_{jk}V_{lk}, 0) = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Từ $Wv^+ - Wv^- = Wv = \lambda v^+ - \lambda v^-$, nhân trái với $(v^+)^\top$ và sử dụng $(v^+)^\top v^- = 0$ ta được:
+\begin{equation}
+\label{eq:split_proof}
+(v^+)^\top W v^+ = \lambda \|v^+\|_2^2 + (v^+)^\top W v^- \ge \lambda \|v^+\|_2^2,
+\end{equation}
+do $W \ge 0$ và $v^+, v^- \ge 0$ nên $(v^+)^\top W v^- \ge 0$. Chia cho $\|v^+\|_2^2$ cho $\delta(v^+, W) \ge \lambda$; chứng minh cho $v^-$ hoàn toàn đối xứng. Ý~(2) suy trực tiếp từ $V_{jk}^+ V_{lk}^+ + V_{jk}^- V_{lk}^- = \max(V_{jk}V_{lk}, 0) \le |V_{jk}V_{lk}|$. Lưu ý điều kiện $\lambda > 0$ là bắt buộc (nếu $\lambda < 0$, ví dụ đồ thị hai phía, $\delta(v^+) = 0 < |\lambda|$).
+\end{proof}
+
+\textbf{Hướng 2: Tách bạch đồ thị láng giềng chung (SNN) và chuẩn hóa phân số $W_\alpha$.} Ta đề xuất họ ma trận chuẩn hóa nội suy liên tục:
+\begin{equation}
+\label{eq:frac_norm}
+W_\alpha = D_{\mathrm{deg}}^{-\alpha} W D_{\mathrm{deg}}^{-\alpha}, \qquad \alpha \in [0, 0.5],
+\end{equation}
+kết hợp đồ thị trọng số \textbf{láng giềng chung} (\textit{Shared Nearest Neighbor} -- SNN Jaccard): $W^{\mathrm{snn}}_{jl} = \frac{|N_k(j) \cap N_k(l)|}{2k - |N_k(j) \cap N_k(l)|}$. Ma trận $W_\alpha$ luôn đối xứng không âm (nên Nhận xét~\ref{obs:obs1} và Định lý~\ref{thm:split} giữ nguyên hiệu lực), kết nối mượt giữa chế độ bảo toàn mật độ tuyệt đối ($\alpha=0$) và chế độ cân bằng bậc ($\alpha=0.5$), đồng thời SNN loại bỏ tự nhiên các cầu nhiễu trong không gian chiều cao.
+
+\textbf{Hướng 3: Trọng số khuếch tán lũy thừa $|\lambda_k|^p$ và chọn chiều phổ tự động.} Thay $|\lambda_k|^{1/2}$ bằng $|\lambda_k|^p$ với $p = t/2$ ($t \ge 1$) tương đương trực tiếp với việc áp dụng SpectACl lên ma trận kề khuếch tán $t$-bước $W^t = V \Lambda^t V^\top$~\cite{coifman2006diffusion} (với $p=1 \Leftrightarrow t=2$, $(W^2)_{jl}$ chính là số láng giềng chung bậc~2!). Trên ma trận chuẩn hóa $\tilde{W}$, $p > 0.5$ triệt tiêu theo hàm mũ các trị riêng nhiễu trong $[0.40, 0.54]$ (ví dụ $0.5^2 = 0.25$ so với $0.98^2 = 0.96$), trong khi trên đồ thị đa mật độ chưa chuẩn hóa cần thận trọng vì $p$ quá lớn có thể đè bẹp cụm thưa hơn. Kết hợp với tiêu chí chọn chiều $d_{\mathrm{eff}} \ge r$ theo ngưỡng năng lượng phổ tích lũy $\sum_{k=1}^{d_{\mathrm{eff}}} \lambda_k^2 / \sum_{k=1}^{d_{\max}} \lambda_k^2 \ge \tau$, ta kiểm soát được nhiễu phổ một cách tự động.
