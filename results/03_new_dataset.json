@@ -1,0 +1,257 @@
+{
+  "fashion_mnist_metadata": {
+    "source": "OpenML Fashion-MNIST (version 1, Xiao et al. 2017)",
+    "subset": "stratified 10000 from 60k train (seed=42)",
+    "scale": "pixels / 255.0 in [0, 1]"
+  },
+  "fashion_mnist_results": [
+    {
+      "Algorithm": "SpectACl",
+      "ACC": 0.502,
+      "F1": 0.5155753038970036,
+      "NMI": 0.446837242225253,
+      "ARI": 0.2465462271634655,
+      "Silhouette": 0.0071790474376010735,
+      "DBI": 3.1797306613699483,
+      "CHI": 650.2626284456762,
+      "Runtime_s": 10.083434973028488
+    },
+    {
+      "Algorithm": "SpectACl(N)",
+      "ACC": 0.5448,
+      "F1": 0.5518209624863896,
+      "NMI": 0.5805500053582409,
+      "ARI": 0.34531380143262724,
+      "Silhouette": 0.03973455095496365,
+      "DBI": 2.6074104786877763,
+      "CHI": 757.3790326156673,
+      "Runtime_s": 7.607667281990871
+    },
+    {
+      "Algorithm": "SC",
+      "ACC": 0.527,
+      "F1": 0.5049824188469052,
+      "NMI": 0.6005205915997195,
+      "ARI": 0.41470614603645034,
+      "Silhouette": 0.15259639330769403,
+      "DBI": 1.88328139202853,
+      "CHI": 1195.624771334361,
+      "Runtime_s": 3.138968660030514
+    },
+    {
+      "Algorithm": "DBSCAN",
+      "ACC": 0.1137,
+      "F1": 0.03850491476919249,
+      "NMI": 0.015883760971415306,
+      "ARI": 0.0008615523094859354,
+      "Silhouette": 0.09568414073233045,
+      "DBI": 5.306688182845106,
+      "CHI": 63.412767291785514,
+      "Runtime_s": 1.634560200967826
+    },
+    {
+      "Algorithm": "RSC",
+      "ACC": 0.3426,
+      "F1": 0.2462240460708205,
+      "NMI": 0.5933191798831262,
+      "ARI": 0.2797709081428851,
+      "Silhouette": -0.06532071353462575,
+      "DBI": 2.083356198530091,
+      "CHI": 465.0937451017937,
+      "Runtime_s": 4.513197529013269
+    },
+    {
+      "Algorithm": "Split-SpectACl(N)",
+      "ACC": 0.5825,
+      "F1": 0.5798250313056175,
+      "NMI": 0.6144004194148031,
+      "ARI": 0.41687912069204636,
+      "Silhouette": 0.12937950276677315,
+      "DBI": 1.9472226100202057,
+      "CHI": 1093.3189513070406,
+      "Runtime_s": 10.028724829899147
+    },
+    {
+      "Algorithm": "Power-SpectACl(N, p=1.5)",
+      "ACC": 0.4712,
+      "F1": 0.4616361404940686,
+      "NMI": 0.5683926840299889,
+      "ARI": 0.31487009002959687,
+      "Silhouette": 0.05494513830605986,
+      "DBI": 2.43921036967694,
+      "CHI": 806.2430873140356,
+      "Runtime_s": 9.423134944983758
+    },
+    {
+      "Algorithm": "SNN-Split (a=0.25, p=1.0)",
+      "ACC": 0.5503,
+      "F1": 0.5167311701613541,
+      "NMI": 0.5962811279244615,
+      "ARI": 0.4266569219133845,
+      "Silhouette": 0.09033040187570505,
+      "DBI": 2.1079882903870226,
+      "CHI": 974.9934538993524,
+      "Runtime_s": 6.592828170978464
+    }
+  ],
+  "cora_graph_stats": {
+    "nodes": 2708,
+    "undirected_edges": 5278,
+    "n_connected_components": 78,
+    "largest_cc_size": 2485,
+    "largest_cc_ratio": 0.9177,
+    "mean_degree": 3.898,
+    "max_degree": 168,
+    "metadata": {
+      "source_content": "https://raw.githubusercontent.com/tkipf/pygcn/master/data/cora/cora.content",
+      "source_cites": "https://raw.githubusercontent.com/tkipf/pygcn/master/data/cora/cora.cites",
+      "version": "LINQS Cora (Sen et al., 2008)",
+      "nodes": "2708",
+      "undirected_edges": "5278",
+      "sha256_content": "b8ebed0fd45e53995abafd1b70cf6a9fcc8f86abc5826d69b97fe6ca46e9c8ee",
+      "sha256_cites": "ec1a372391b7f0f60a6aff0084e8abd8f19f0faa7e1f2441a41c492042d5945e"
+    }
+  },
+  "cora_results": [
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "SpectACl",
+      "ACC": 0.3567208271787297,
+      "F1": 0.31767291781892537,
+      "NMI": 0.22627105498887906,
+      "ARI": 0.04684244482489725,
+      "AvgDensity": 25.622671688943168,
+      "Runtime_s": 0.8690072770696133
+    },
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "SpectACl(N)",
+      "ACC": 0.30096011816838997,
+      "F1": 0.2270179999496773,
+      "NMI": 0.14656589947078943,
+      "ARI": -0.0004367500742895326,
+      "AvgDensity": 21.47934954722784,
+      "Runtime_s": 1.000157319009304
+    },
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "SC",
+      "ACC": 0.2968980797636632,
+      "F1": 0.07000231271168238,
+      "NMI": 0.01330879205946168,
+      "ARI": -0.0037763137591729007,
+      "AvgDensity": 19.37860696517413,
+      "Runtime_s": 0.42816596396733075
+    },
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "Split-SpectACl",
+      "ACC": 0.38072378138847857,
+      "F1": 0.32377524361766824,
+      "NMI": 0.2380492729063686,
+      "ARI": 0.04794689032228402,
+      "AvgDensity": 28.435847538692823,
+      "Runtime_s": 0.7302654839586467
+    },
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "Frac-SpectACl (a=0.25)",
+      "ACC": 0.3777695716395864,
+      "F1": 0.33559588359818815,
+      "NMI": 0.2494823460823273,
+      "ARI": 0.0787950911044462,
+      "AvgDensity": 23.933654361828328,
+      "Runtime_s": 0.8387232740642503
+    },
+    {
+      "Regime": "Graph-only",
+      "Algorithm": "Power-SpectACl(N, p=2.0)",
+      "ACC": 0.2998522895125554,
+      "F1": 0.22710975181540896,
+      "NMI": 0.1547173054457771,
+      "ARI": -0.0014222419062845878,
+      "AvgDensity": 21.656235624084765,
+      "Runtime_s": 0.9783691130578518
+    },
+    {
+      "Regime": "Feature-only",
+      "Algorithm": "SpectACl (eps)",
+      "ACC": 0.19165435745937962,
+      "F1": 0.1447270550166428,
+      "NMI": 0.008706688680308704,
+      "ARI": -0.003292069793294334,
+      "AvgDensity": null,
+      "Runtime_s": 2.4612862849608064
+    },
+    {
+      "Regime": "Feature-only",
+      "Algorithm": "SpectACl(N) (k-NN)",
+      "ACC": 0.2795420974889217,
+      "F1": 0.13229414343551707,
+      "NMI": 0.02490282410031631,
+      "ARI": 0.00130203049459951,
+      "AvgDensity": null,
+      "Runtime_s": 1.3394030240597203
+    },
+    {
+      "Regime": "Feature-only",
+      "Algorithm": "SC (k-NN)",
+      "ACC": 0.3766617429837518,
+      "F1": 0.3053133262572302,
+      "NMI": 0.1672027967309505,
+      "ARI": 0.0929987523589418,
+      "AvgDensity": null,
+      "Runtime_s": 1.630984263960272
+    },
+    {
+      "Regime": "Feature-only",
+      "Algorithm": "DBSCAN",
+      "ACC": 0.30243722304283605,
+      "F1": 0.07387116247992591,
+      "NMI": 0.002438118972049577,
+      "ARI": 0.0010676270250915907,
+      "AvgDensity": null,
+      "Runtime_s": 0.31394276302307844
+    },
+    {
+      "Regime": "Feature-only",
+      "Algorithm": "SNN-Split (a=0.25, p=1.0)",
+      "ACC": 0.30354505169867063,
+      "F1": 0.28079820995936444,
+      "NMI": 0.14513711263076234,
+      "ARI": 0.06132003149234095,
+      "AvgDensity": null,
+      "Runtime_s": 4.520323477918282
+    },
+    {
+      "Regime": "Hybrid (W+X)",
+      "Algorithm": "Hybrid SpectACl (a=0.25)",
+      "ACC": 0.2876661742983752,
+      "F1": 0.27563426641220595,
+      "NMI": 0.13696180740124528,
+      "ARI": 0.05268017543011466,
+      "AvgDensity": 438.6323191396342,
+      "Runtime_s": 5.26687500893604
+    },
+    {
+      "Regime": "Hybrid (W+X)",
+      "Algorithm": "Hybrid Split (a=0.25, p=1.5)",
+      "ACC": 0.26994091580502216,
+      "F1": 0.24285160747126064,
+      "NMI": 0.1201895664003743,
+      "ARI": 0.04789714167560149,
+      "AvgDensity": 458.3991831537989,
+      "Runtime_s": 5.411453206092119
+    },
+    {
+      "Regime": "Hybrid (W+X)",
+      "Algorithm": "Hybrid Power(N, p=2.0)",
+      "ACC": 0.24224519940915806,
+      "F1": 0.223855536956124,
+      "NMI": 0.10441169168036825,
+      "ARI": 0.03600381139319312,
+      "AvgDensity": 415.07499097314246,
+      "Runtime_s": 5.050969202071428
+    }
+  ]
+}
