@@ -16,8 +16,10 @@ def _():
         **Phụ trách notebook:** Nguyễn Tiến Cường (MSSV: `24127337`).  
         **Phạm vi tái hiện (Core Scope):**
         - Toàn bộ thực nghiệm tổng hợp (Hình 1–5): `two moons`, `two circles`, `three blobs` ($m = 1500$, 5 hạt giống ngẫu nhiên mỗi mức nhiễu).
-        - Toàn bộ bộ dữ liệu thực tế `Pulsar` ($17{,}898$), `Sloan` ($10{,}000$), `SNAP Email-EU-core` ($1{,}005$) và tập con phân tầng `MNIST (10k)` ($10{,}000 \times 784$) để đảm bảo khả năng chạy sạch cả cục bộ lẫn trực tuyến trên Molab.
-        - Báo cáo đầy đủ 4 độ đo có nhãn (**ACC, Macro F-measure, NMI, ARI**) cùng độ đo nội tại (**Silhouette, DBI**) và **độ lệch tương đối** so với Bảng 2 của bài báo.
+        - Toàn bộ bộ dữ liệu thực tế `Pulsar` ($17{,}898$), `Sloan` ($10{,}000$), `SNAP Email-EU-core` ($1{,}005$) và tập con phân tầng `MNIST (10k)` ($10{,}000 \times 784$).
+    - **Lệch phạm vi so với bài báo (ghi rõ):** bài báo dùng đủ 60.000 ảnh MNIST, chúng tôi dùng tập con phân tầng 10k (`seed = 42`). Nếu đồ thị 60k dày như $\mu = 0.05$ của Bảng 1 thì nó có $\approx 1.8 \times 10^8$ phần tử (≈ 2 GB ở dạng CSR); với quy tắc $\epsilon$ của chúng tôi, Ablation 5 (notebook 02, đo bằng `psutil`) ngoại suy khoảng $4 \times 10^7$ phần tử (≈ 0.45 GB), chưa tính các bản sao khi chạy DBSCAN/RSC. Máy của nhóm chỉ còn 1,6–2,3 GB RAM trống khi chạy, nên chúng tôi chọn 10k. Để chạy đúng thiết lập của bài báo trên máy có nhiều RAM hơn, đặt `MNIST_N = 60000` ở ô dữ liệu thực tế.
+        - Báo cáo 4 độ đo có nhãn (**ACC, Macro F-measure, NMI, ARI**, kèm AMI đã hiệu chỉnh ngẫu nhiên) cùng độ đo nội tại (**Silhouette, DBI**) và **độ lệch tương đối** so với Bảng 2 của bài báo.
+        - Quy ước: phân rã trị riêng cắt cụt lấy $d$ trị riêng có **trị tuyệt đối lớn nhất** (`eig_which="LM"`), đúng định nghĩa ở Mục 2 của bài báo; biến thể `LA` (lớn nhất theo đại số) được báo cáo trong phần chẩn đoán sai lệch.
         """
     )
     return (mo,)
@@ -54,12 +56,14 @@ def _():
         RobustSpectralClustering,
         SpectACl,
         build_knn_graph,
+        epsilon_for_target_density,
         estimate_epsilon,
         rayleigh_quotient,
     )
     from src.utils import (
         IEEE_COLORS,
         WandBTracker,
+        available_ram_gb,
         save_figure,
         save_results_json,
         set_global_seed,
@@ -80,15 +84,16 @@ def _():
         DBSCAN,
         FIG_DIR,
         IEEE_COLORS,
-        PROJECT_ROOT,
         RES_DIR,
         RobustSpectralClustering,
         SEED,
-        SpectralClustering,
         SpectACl,
+        SpectralClustering,
+        available_ram_gb,
         build_knn_graph,
         clustering_f_measure,
         compute_relative_deviation,
+        epsilon_for_target_density,
         estimate_epsilon,
         evaluate_clustering,
         generate_synthetic_dataset,
@@ -109,18 +114,15 @@ def _():
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 1A — Minh họa Bệnh lý Hai Vòng tròn Đồng tâm (Hình 1) & Vector riêng Chiếu (Hình 2)
+    mo.md(r"""
+    ## Phần 1A — Minh họa Bệnh lý Hai Vòng tròn Đồng tâm (Hình 1) & Vector riêng Chiếu (Hình 2)
 
-        Kiểm chứng trực quan động lực của SpectACl trên dữ liệu *two circles* ($m = 1500$, `noise = 0.1`):
-        1. **Spectral Clustering (SC)** cắt đôi cả hai vòng tròn do nhạy với các cầu nhiễu theo nguyên lý *minimum cut*.
-        2. **DBSCAN** nhạy cực mạnh với tham số `minPts` khi hai cụm có mật độ khác nhau (vòng trong dày hơn vòng ngoài).
-        3. **SpectACl** tách chính xác hai vòng tròn nhờ tối đa hóa mật độ trung bình và chiếu không âm $u_j = |v_j|$.
-        4. Đồng thời kiểm chứng bằng số **Nhận xét 1 (Observation 1):** $\delta(|v_k|, W) \ge |\lambda_k|$.
-        """
-    )
-    return
+    Kiểm chứng trực quan động lực của SpectACl trên dữ liệu *two circles* ($m = 1500$, `noise = 0.1`):
+    1. **Spectral Clustering (SC)** cắt đôi cả hai vòng tròn do nhạy với các cầu nhiễu theo nguyên lý *minimum cut*.
+    2. **DBSCAN** nhạy cực mạnh với tham số `minPts` khi hai cụm có mật độ khác nhau (vòng trong dày hơn vòng ngoài).
+    3. **SpectACl** tách chính xác hai vòng tròn nhờ tối đa hóa mật độ trung bình và chiếu không âm $u_j = |v_j|$.
+    4. Đồng thời kiểm chứng bằng số **Nhận xét 1 (Observation 1):** $\delta(|v_k|, W) \ge |\lambda_k|$.
+    """)
 
 
 @app.cell
@@ -128,8 +130,8 @@ def _(
     DBSCAN,
     FIG_DIR,
     SEED,
-    SpectralClustering,
     SpectACl,
+    SpectralClustering,
     build_knn_graph,
     clustering_f_measure,
     estimate_epsilon,
@@ -226,14 +228,11 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 1B — Độ nhạy với Nhiễu trên Dữ liệu Tổng hợp (Hình 3 & Hình 4)
+    mo.md(r"""
+    ## Phần 1B — Độ nhạy với Nhiễu trên Dữ liệu Tổng hợp (Hình 3 & Hình 4)
 
-        Tái hiện thực nghiệm Section 4.1: chạy 5 thuật toán (`SpectACl`, `SpectACl(N)`, `RSC`, `SC`, `DBSCAN`) trên 3 hình dạng (`moons`, `circles`, `blobs`, $m = 1500$) với mức nhiễu tăng từ `0.00` đến `0.25`, mỗi cấu hình lặp qua **5 hạt giống ngẫu nhiên** (`0..4`).
-        """
-    )
-    return
+    Tái hiện thực nghiệm Section 4.1: chạy 5 thuật toán (`SpectACl`, `SpectACl(N)`, `RSC`, `SC`, `DBSCAN`) trên 3 hình dạng (`moons`, `circles`, `blobs`, $m = 1500$) với mức nhiễu tăng từ `0.00` đến `0.25`, mỗi cấu hình lặp qua **5 hạt giống ngẫu nhiên** (`0..4`).
+    """)
 
 
 @app.cell
@@ -242,11 +241,9 @@ def _(
     FIG_DIR,
     IEEE_COLORS,
     RobustSpectralClustering,
-    SEED,
-    SpectralClustering,
     SpectACl,
+    SpectralClustering,
     build_knn_graph,
-    clustering_f_measure,
     estimate_epsilon,
     evaluate_clustering,
     generate_synthetic_dataset,
@@ -286,9 +283,8 @@ def _(
                     n_clusters=_r, affinity="precomputed", random_state=_s, n_init=10
                 ).fit_predict(_W_knn)
 
-                _y_rsc = RobustSpectralClustering(
-                    n_clusters=_r, n_neighbors=10, random_state=_s
-                ).fit_predict(_X)
+                # RSC with the defaults of its authors (nn=15, theta=20, m=0.5, L_rw)
+                _y_rsc = RobustSpectralClustering(n_clusters=_r, random_state=_s).fit_predict(_X)
 
                 _eps_s = _sp.eps_ if _sp.eps_ is not None else estimate_epsilon(_X, min_neighbors=10)
                 _y_db = DBSCAN(eps=_eps_s, min_samples=10).fit_predict(_X)
@@ -412,14 +408,11 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 1C — Độ nhạy Tham số ($\epsilon$, $k$, $d$) (Hình 5)
+    mo.md(r"""
+    ## Phần 1C — Độ nhạy Tham số ($\epsilon$, $k$, $d$) (Hình 5)
 
-        Khảo sát độ nhạy của `SpectACl` theo bán kính $\epsilon \in [0.1, 1.0]$, của `SpectACl(N)` theo số láng giềng $k \in [5, 100]$, và của cả hai phiên bản theo số chiều nhúng $d \in [5, 150]$ tại `noise = 0.10` (trung bình trên 3 seeds). Đồng thời kiểm tra phổ trị riêng đuôi của `SpectACl(N)` trên *two circles*.
-        """
-    )
-    return
+    Khảo sát độ nhạy của `SpectACl` theo bán kính $\epsilon \in [0.1, 1.0]$, của `SpectACl(N)` theo số láng giềng $k \in [5, 100]$, và của cả hai phiên bản theo số chiều nhúng $d \in [5, 150]$ tại `noise = 0.10` (trung bình trên 3 seeds). Đồng thời kiểm tra phổ trị riêng đuôi của `SpectACl(N)` trên *two circles*.
+    """)
 
 
 @app.cell
@@ -536,22 +529,26 @@ def _(
     save_figure(_fig5, FIG_DIR / "fig5_parameter_sensitivity")
     plt.close(_fig5)
 
+    _lo, _hi = trailing_norm_eigs["range_last_20"]
+    _agree = _lo >= 0.40 - 1e-9 and _hi <= 0.54 + 1e-9
     mo.md(
-        f"Phổ trị riêng đuôi (chỉ số 31–50) của `SpectACl(N)` trên Two Circles nằm trong khoảng **[{trailing_norm_eigs['range_last_20'][0]:.3f}, {trailing_norm_eigs['range_last_20'][1]:.3f}]**, xác nhận trực tiếp nhận xét của tác giả về các trị riêng nhiễu trong `[0.40, 0.54]`."
+        f"""**Kiểm tra một khẳng định của bài báo.** Mục 4.1 viết rằng với `SpectACl(N)` trên Two Circles, 19 trong 50 vector riêng đầu có trị riêng trong `[0.40, 0.54]`.
+        Số đo của chúng tôi (cùng $m = 1500$, `noise = 0.1`, $k = 10$): $\\lambda_1 = {trailing_norm_eigs['lambda_1']:.3f}$, $\\lambda_{{31}} = {trailing_norm_eigs['lambda_31']:.3f}$, $\\lambda_{{50}} = {trailing_norm_eigs['lambda_50']:.3f}$; 20 trị riêng cuối nằm trong **[{_lo:.3f}, {_hi:.3f}]**.
+        {"Kết quả khớp với bài báo." if _agree else "Kết quả **không khớp** với bài báo: phổ của đồ thị 10-NN chuẩn hóa trên 1500 điểm giảm rất chậm, nên 50 trị riêng lớn nhất đều gần 1. Khoảng `[0.40, 0.54]` chỉ có thể xuất hiện với đồ thị thưa hơn nhiều hoặc một cách chuẩn hóa khác mà bài báo không mô tả; chúng tôi giữ nguyên số đo và không dùng khẳng định này làm luận cứ."}"""
     )
-    return param_sens_df, trailing_norm_eigs
+    return (trailing_norm_eigs,)
 
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 1D — Thực nghiệm trên Dữ liệu Thực tế (Bảng 1, Bảng 2 & Hình 6)
+    mo.md(r"""
+    ## Phần 1D — Thực nghiệm trên Dữ liệu Thực tế (Bảng 1, Bảng 2 & Hình 6)
 
-        Đánh giá 5 thuật toán trên 4 bộ dữ liệu thực tế (`Pulsar`, `Sloan`, `MNIST 10k` [Core Scope], `SNAP Email-EU-core`), đối chiếu trực tiếp NMI với Bảng 2 của bài báo gốc, tính độ lệch tương đối và tái hiện Hình 6 (phân cụm phong cách chữ viết tay trên MNIST).
-        """
-    )
-    return
+    Đánh giá 5 thuật toán trên 4 bộ dữ liệu thực tế (`Pulsar`, `Sloan`, `MNIST` [tập con 10k, xem lý do ở đầu notebook], `SNAP Email-EU-core`), đối chiếu NMI với Bảng 2 của bài báo, tính độ lệch tương đối và tái hiện Hình 6 (phong cách chữ viết tay trên MNIST).
+
+    Tiền xử lý: `Pulsar` và `Sloan` được chuẩn hóa `StandardScaler` (bài báo không nói rõ; phần chẩn đoán bên dưới thử cả dữ liệu thô và `MinMaxScaler`), MNIST chia pixel cho 255, SNAP là đồ thị vô hướng nhị phân. Không dùng UMAP hay thư viện tiền xử lý ngoài danh sách cho phép.
+    Các baseline: DBSCAN dùng cùng $\epsilon$ với SpectACl và `minPts = 10`; SC là `sklearn.cluster.SpectralClustering` trên đồ thị 10-NN; RSC là bản tự cài đặt theo mô tả thuật toán của Bojchevski et al. (KDD 2017) với tham số mặc định của tác giả RSC, đúng như bài báo ghi "default values".
+    """)
 
 
 @app.cell
@@ -561,10 +558,12 @@ def _(
     RES_DIR,
     RobustSpectralClustering,
     SEED,
-    SpectralClustering,
     SpectACl,
+    SpectralClustering,
+    available_ram_gb,
     build_knn_graph,
     compute_relative_deviation,
+    epsilon_for_target_density,
     estimate_epsilon,
     evaluate_clustering,
     fig1_summary,
@@ -575,7 +574,6 @@ def _(
     mo,
     np,
     obs1_df,
-    param_sens_df,
     pd,
     plt,
     save_figure,
@@ -596,20 +594,28 @@ def _(
         ("Sloan", "DBSCAN"): 0.320,
         ("Sloan", "SC"): 0.098,
         ("Sloan", "RSC"): 0.027,
-        ("MNIST (10k)", "SpectACl"): 0.339,
-        ("MNIST (10k)", "SpectACl(N)"): 0.756,
-        ("MNIST (10k)", "DBSCAN"): 0.005,
-        ("MNIST (10k)", "SC"): 0.753,
-        ("MNIST (10k)", "RSC"): 0.740,
+        # Paper values for MNIST are for the full 60k training set (Table 1).
+        ("MNIST", "SpectACl"): 0.339,
+        ("MNIST", "SpectACl(N)"): 0.756,
+        ("MNIST", "DBSCAN"): 0.005,
+        ("MNIST", "SC"): 0.753,
+        ("MNIST", "RSC"): 0.740,
         ("SNAP", "SpectACl"): 0.232,
         ("SNAP", "SpectACl(N)"): 0.104,
         ("SNAP", "SC"): 0.240,
     }
 
+    PAPER_TABLE1_MU = {"Pulsar": (0.11, 0.08), "Sloan": (0.09, 0.07), "MNIST": (0.05, 0.06), "SNAP": (0.05, 0.06)}
+
+    # 60000 = paper setting. Ablation 5 extrapolates ~0.45 GB for its epsilon graph alone
+    # (~2 GB at the paper's mu = 0.05), more than the ~2 GB this machine had free.
+    MNIST_N = 10000
+    print(f"Available RAM before the real-data runs: {available_ram_gb():.2f} GB")
+
     _real_datasets = [
         load_pulsar(),
         load_sloan(),
-        load_mnist(n_samples=10000, random_state=SEED),
+        load_mnist(n_samples=MNIST_N, random_state=SEED),
         load_snap_email_eu(),
     ]
 
@@ -646,6 +652,7 @@ def _(
                 "r": _r,
                 "mu_mean": round(float(np.mean(_deg_ratio)), 4),
                 "mu_std": round(float(np.std(_deg_ratio)), 4),
+                "paper_mu": "{:.2f}±{:.2f}".format(*PAPER_TABLE1_MU[_ds.name.split(" ")[0]]),
                 "eps": None if _sp.eps_ is None else round(float(_sp.eps_), 4),
                 "metadata": _ds.metadata,
             }
@@ -693,9 +700,7 @@ def _(
 
             # 5. RSC
             _t0 = time.perf_counter()
-            _yp_rsc = RobustSpectralClustering(
-                n_clusters=_r, n_neighbors=10, random_state=SEED
-            ).fit_predict(_ds.X)
+            _yp_rsc = RobustSpectralClustering(n_clusters=_r, random_state=SEED).fit_predict(_ds.X)
             _t_rsc = time.perf_counter() - _t0
             _algo_outputs.append(("RSC", _yp_rsc, _t_rsc, _W_sc))
 
@@ -708,7 +713,7 @@ def _(
                 silhouette_sample_size=3000,
                 random_state=SEED,
             )
-            _paper_nmi = PAPER_TABLE2_NMI.get((_ds.name, _alg), float("nan"))
+            _paper_nmi = PAPER_TABLE2_NMI.get((_ds.name.split(" ")[0], _alg), float("nan"))
             _rel_dev = compute_relative_deviation(_metrics["NMI"], _paper_nmi)
             _row = {
                 "Dataset": _ds.name,
@@ -718,6 +723,7 @@ def _(
                 "NMI": _metrics["NMI"],
                 "NMI_geom": _metrics["NMI_geom"],
                 "ARI": _metrics["ARI"],
+                "AMI": _metrics["AMI"],
                 "Paper_NMI": _paper_nmi,
                 "Rel_Dev_Pct": _rel_dev,
                 "Silhouette": _metrics.get("Silhouette", float("nan")),
@@ -741,7 +747,9 @@ def _(
                     "F1": _metrics["F1"],
                     "NMI": _metrics["NMI"],
                     "ARI": _metrics["ARI"],
+                    "AMI": _metrics["AMI"],
                     "Paper_NMI": _paper_nmi,
+                    "Rel_Dev_Pct": _rel_dev,
                     "Runtime_s": _runtime,
                 },
                 group="01_main_experiments",
@@ -784,54 +792,95 @@ def _(
         save_figure(_fig6, FIG_DIR / "fig6_mnist_styles")
         plt.close(_fig6)
 
-    # Discrepancy Diagnostic: LA vs LM and StandardScaler vs MinMaxScaler on Pulsar & Sloan
+    # ------------------------------------------------------------------
+    # Discrepancy diagnostics.
+    # (D1) "mu fingerprint": Table 1 of the paper gives mu = mean_j |N_eps(j)| / m.
+    #      We compare it with the mu of our graphs under three preprocessings.
+    # (D2) density-matched epsilon: radius whose graph has the paper's mu.
+    # (D3) LM vs LA eigenvalue selection.
+    # ------------------------------------------------------------------
+    def _nmi(_y, _p):
+        return round(float(evaluate_clustering(_y, _p)["NMI"]), 4)
+
     _disc_rows = []
     for _dname, _loader in [("Pulsar", load_pulsar), ("Sloan", load_sloan)]:
-        for _sc in ["standard", "minmax"]:
+        _pmu = PAPER_TABLE1_MU[_dname][0]
+        for _sc in ["none", "standard", "minmax"]:
             _ds_d = _loader(scale=_sc)
-            for _which in ["LA", "LM"]:
-                _m_d = SpectACl(n_clusters=_ds_d.n_clusters, d=50, normalize=False, eig_which=_which, random_state=SEED)
-                _yp_d = _m_d.fit_predict(_ds_d.X)
-                _ev = evaluate_clustering(_ds_d.y, _yp_d)
-                _disc_rows.append(
-                    {
-                        "Dataset": _dname,
-                        "Scale": _sc,
-                        "eig_which": _which,
-                        "NMI": round(_ev["NMI"], 4),
-                        "NMI_geom": round(_ev["NMI_geom"], 4),
-                        "ACC": round(_ev["ACC"], 4),
-                        "F1": round(_ev["F1"], 4),
-                        "ARI": round(_ev["ARI"], 4),
-                    }
+            _X_d, _y_d, _r_d = _ds_d.X, _ds_d.y, _ds_d.n_clusters
+            # epsilon-independent baselines on the same preprocessing
+            _nmi_spn = _nmi(_y_d, SpectACl(n_clusters=_r_d, d=50, normalize=True, random_state=SEED).fit_predict(_X_d))
+            _nmi_sc = _nmi(
+                _y_d,
+                SpectralClustering(n_clusters=_r_d, affinity="precomputed", random_state=SEED, n_init=10).fit_predict(
+                    build_knn_graph(_X_d, n_neighbors=10)
+                ),
+            )
+            for _rule in ["heuristic", "mu-matched"]:
+                _eps_d = (
+                    estimate_epsilon(_X_d)
+                    if _rule == "heuristic"
+                    else epsilon_for_target_density(_X_d, target_mu=_pmu, random_state=SEED)
                 )
-    # Also test LA vs LM on SNAP
-    _ds_snap = load_snap_email_eu()
-    for _norm in [False, True]:
-        for _which in ["LA", "LM"]:
-            _m_s = SpectACl(
-                n_clusters=_ds_snap.n_clusters,
-                d=50,
-                normalize=_norm,
-                affinity="precomputed",
-                eig_which=_which,
-                random_state=SEED,
-            )
-            _yp_s = _m_s.fit_predict(_ds_snap.W)
-            _ev = evaluate_clustering(_ds_snap.y, _yp_s)
-            _disc_rows.append(
-                {
-                    "Dataset": "SNAP",
-                    "Scale": "norm" if _norm else "unnorm",
-                    "eig_which": _which,
-                    "NMI": round(_ev["NMI"], 4),
-                    "NMI_geom": round(_ev["NMI_geom"], 4),
-                    "ACC": round(_ev["ACC"], 4),
-                    "F1": round(_ev["F1"], 4),
-                    "ARI": round(_ev["ARI"], 4),
+                _m_lm = SpectACl(n_clusters=_r_d, d=50, eps=_eps_d, eig_which="LM", random_state=SEED).fit(_X_d)
+                _mu_d = np.asarray(_m_lm.adjacency_.sum(axis=1)).ravel() / len(_X_d)
+                _row_d = {
+                    "Dataset": _dname,
+                    "Scale": _sc,
+                    "eps_rule": _rule,
+                    "eps": round(float(_eps_d), 4),
+                    "mu": f"{_mu_d.mean():.3f}±{_mu_d.std():.3f}",
+                    "paper_mu": "{:.2f}±{:.2f}".format(*PAPER_TABLE1_MU[_dname]),
+                    "SpectACl_LM": _nmi(_y_d, _m_lm.labels_),
+                    "SpectACl_LA": (
+                        _nmi(_y_d, SpectACl(n_clusters=_r_d, d=50, eps=_eps_d, eig_which="LA", random_state=SEED).fit_predict(_X_d))
+                        if _rule == "heuristic"
+                        else float("nan")
+                    ),
+                    "DBSCAN": _nmi(_y_d, DBSCAN(eps=_eps_d, min_samples=10, n_jobs=-1).fit_predict(_X_d)),
+                    "SpectACl(N)": _nmi_spn,
+                    "SC": _nmi_sc,
                 }
-            )
+                del _m_lm
+                _disc_rows.append(_row_d)
+    _disc_rows.append(
+        {"Dataset": "Pulsar", "Scale": "paper", "eps_rule": "Table 2", "SpectACl_LM": 0.151, "DBSCAN": 0.001, "SpectACl(N)": 0.005, "SC": 0.025}
+    )
+    _disc_rows.append(
+        {"Dataset": "Sloan", "Scale": "paper", "eps_rule": "Table 2", "SpectACl_LM": 0.224, "DBSCAN": 0.320, "SpectACl(N)": 0.071, "SC": 0.098}
+    )
     discrepancy_df = pd.DataFrame(_disc_rows)
+
+    # (D4) SNAP: graph construction variants and chance level.
+    _snap_rows = []
+    for _w in ["binary", "count"]:
+        for _sl in [False, True]:
+            _g = load_snap_email_eu(weighting=_w, self_loops=_sl)
+            _wdeg = np.asarray(_g.W.sum(axis=1)).ravel() / _g.W.shape[0]
+            _row_s = {
+                "W": "max(A,A^T)" if _w == "binary" else "A+A^T",
+                "self_loops": _sl,
+                "mu (weighted)": f"{_wdeg.mean():.4f}±{_wdeg.std():.4f}",
+            }
+            for _alg_name, _est in [
+                ("SpectACl", SpectACl(n_clusters=_g.n_clusters, d=50, affinity="precomputed", random_state=SEED)),
+                ("SpectACl(N)", SpectACl(n_clusters=_g.n_clusters, d=50, normalize=True, affinity="precomputed", random_state=SEED)),
+                ("SC", SpectralClustering(n_clusters=_g.n_clusters, affinity="precomputed", random_state=SEED, n_init=10)),
+            ]:
+                _ev_s = evaluate_clustering(_g.y, _est.fit_predict(_g.W))
+                _row_s[f"{_alg_name} NMI"] = round(_ev_s["NMI"], 4)
+                _row_s[f"{_alg_name} AMI"] = round(_ev_s["AMI"], 4)
+            _snap_rows.append(_row_s)
+    _g = load_snap_email_eu()
+    _rng_chance = np.random.default_rng(SEED)
+    _chance = [
+        evaluate_clustering(_g.y, _rng_chance.integers(0, _g.n_clusters, len(_g.y)))["NMI"] for _ in range(20)
+    ]
+    _snap_rows.append(
+        {"W": "random 42-cluster partition (20 draws)", "SpectACl NMI": round(float(np.mean(_chance)), 4), "SpectACl AMI": 0.0}
+    )
+    _snap_rows.append({"W": "paper (Table 2)", "mu (weighted)": "0.05±0.06", "SpectACl NMI": 0.232, "SpectACl(N) NMI": 0.104, "SC NMI": 0.240})
+    snap_variants_df = pd.DataFrame(_snap_rows)
 
     # Save full experiment bundle for Report.pdf
     save_results_json(
@@ -854,6 +903,8 @@ def _(
             "dataset_stats": _ds_stats,
             "real_world_results": real_results_df.to_dict(orient="records"),
             "discrepancy_diagnostics": discrepancy_df.to_dict(orient="records"),
+            "snap_variants": snap_variants_df.to_dict(orient="records"),
+            "mnist_n": MNIST_N,
         },
         RES_DIR / "01_main_experiments.json",
     )
@@ -862,15 +913,22 @@ def _(
         [
             mo.md("### Bảng 1: Đặc trưng các bộ dữ liệu thực tế"),
             ds_stats_df.drop(columns=["metadata"]),
-            mo.md("### Bảng 2: So sánh kết quả tái hiện với bài báo gốc và độ lệch tương đối"),
+            mo.md("### Bảng 2: So sánh kết quả tái hiện với bài báo gốc và độ lệch tương đối (NMI, `average_method='arithmetic'`)"),
             real_results_df[
-                ["Dataset", "Algorithm", "ACC", "F1", "NMI", "Paper_NMI", "Rel_Dev_Pct", "ARI", "Runtime_s"]
+                ["Dataset", "Algorithm", "ACC", "F1", "NMI", "Paper_NMI", "Rel_Dev_Pct", "ARI", "AMI", "Runtime_s"]
             ].round(4),
-            mo.md("### Chẩn đoán nguồn gốc sai lệch (`Scale` & `eig_which` LA vs. LM)"),
+            mo.md(
+                r"""### Chẩn đoán sai lệch trên Pulsar và Sloan
+                Mỗi dòng: một cách tiền xử lý (`none` = dữ liệu thô) và một quy tắc chọn $\epsilon$: `heuristic` (90% điểm có ≥ 10 láng giềng, như bài báo mô tả) hoặc `mu-matched` (bán kính để đồ thị có đúng $\mu$ của Bảng 1). Cột `mu` so sánh với `paper_mu`; các cột còn lại là NMI. Dòng `paper` là Bảng 2 của bài báo."""
+            ),
             discrepancy_df,
+            mo.md(
+                r"""### Chẩn đoán sai lệch trên SNAP
+                Bốn cách dựng ma trận kề từ danh sách cạnh có hướng $A$. Chỉ $W = A + A^\top$ (giữ khuyên) cho $\mu = 0.0506$, khớp $0.05 \pm 0.06$ của Bảng 1. Dòng "random" là NMI của phân hoạch ngẫu nhiên 42 cụm: với $r = 42$, NMI ngẫu nhiên đã ≈ 0.20 nên AMI mới phản ánh chất lượng thật."""
+            ),
+            snap_variants_df,
         ]
     )
-    return discrepancy_df, ds_stats_df, real_results_df
 
 
 if __name__ == "__main__":

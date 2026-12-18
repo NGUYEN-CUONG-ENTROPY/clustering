@@ -1,11 +1,14 @@
+# Python >= 3.9 (tested with Python 3.13.5 on Windows 10)
+# Core numerics and the allowed ML library
 numpy==2.5.5
 scipy==1.18.1
 scikit-learn==1.10.0
-networkx==3.7
+# Notebooks, figures, result tables and experiment tracking (no role in the algorithms)
+marimo==0.26.1
 matplotlib==3.11.2
 pandas==3.1.2
-pillow==13.0.0
-marimo==0.26.1
 wandb==0.31.3
-requests==2.34.2
+# Memory/RAM measurement in Ablation 5 only (approved by the instructor)
+psutil==7.2.2
+# Tests
 pytest==9.2.0

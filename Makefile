@@ -1,12 +1,24 @@
-.PHONY: test notebooks report clean
+.PHONY: install test notebooks report clean
+
+# Windows (Git Bash / MSYS make) keeps the interpreter in .venv/Scripts,
+# Linux and macOS in .venv/bin.
+ifeq ($(OS),Windows_NT)
+PY := .venv/Scripts/python.exe
+else
+PY := .venv/bin/python
+endif
+
+install:
+	python -m venv .venv
+	$(PY) -m pip install -r requirements.txt
 
 test:
-	MPLCONFIGDIR=/tmp/mpl .venv/bin/python -m pytest tests/test_core.py -v
+	$(PY) -m pytest tests -v
 
 notebooks:
-	MPLCONFIGDIR=/tmp/mpl .venv/bin/python notebooks/01_main_experiments.py
-	MPLCONFIGDIR=/tmp/mpl .venv/bin/python notebooks/02_ablation_study.py
-	MPLCONFIGDIR=/tmp/mpl .venv/bin/python notebooks/03_new_dataset.py
+	$(PY) notebooks/01_main_experiments.py
+	$(PY) notebooks/02_ablation_study.py
+	$(PY) notebooks/03_new_dataset.py
 
 report:
 	tectonic -X compile report/main.tex --outdir report

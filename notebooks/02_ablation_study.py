@@ -13,11 +13,14 @@ def _():
         # 02 — Nghiên cứu Khảo sát Thành phần (Ablation Study) & Các Cải tiến Đề xuất
 
         **Phụ trách notebook:** Phạm Trần Anh Quân (MSSV: `24127226`).  
-        Notebook này thiết kế **4 thực nghiệm ablation độc lập không có trong bài báo gốc** nhằm kiểm chứng cơ chế hoạt động của từng thành phần kỹ thuật trong `SpectACl` và đánh giá định lượng 3 cải tiến đề xuất:
+        Notebook này thiết kế **5 thực nghiệm ablation độc lập không có trong bài báo gốc** nhằm kiểm chứng cơ chế hoạt động của từng thành phần kỹ thuật trong `SpectACl` và đánh giá định lượng 3 cải tiến đề xuất:
         1. **Ablation 1 — Chiếu dấu (Signed vs. $|V|$ vs. Split-SpectACl $[V^+\Lambda_+^{1/2}, V^-\Lambda_+^{1/2}]$) & `LA` vs. `LM`:** Kiểm chứng định lý tăng cường Nhận xét 1 ($\delta(v^\pm, W) \ge \lambda$) và phân tích sự đánh đổi giữa *noiseless Two Moons* và *Two Circles*.
         2. **Ablation 2 — Tách bạch Loại Đồ thị ($\epsilon$, $k$-NN, SNN, Self-Tuning) $\times$ Chuẩn hóa Bậc Phân số ($\alpha \in [0, 0.5]$):** Giải mã nguồn gốc thực sự của sự phân kỳ trong Bảng 2 giữa Pulsar/Sloan và MNIST/SNAP.
-        3. **Ablation 3 — Trọng số Khuếch tán Lũy thừa ($|\lambda_k|^p \leftrightarrow W^t$) & Chọn chiều Phổ Tự động ($d_{\text{eff}}$):** Kiểm chứng khả năng triệt nhiễu phổ đuôi `[0.4, 0.54]` trên `SpectACl(N)` và cảnh báo khi áp dụng $p > 0.5$ cho đồ thị đa mật độ chưa chuẩn hóa.
+        3. **Ablation 3 — Trọng số Khuếch tán Lũy thừa ($|\lambda_k|^p \leftrightarrow W^t$) & Chọn chiều Phổ Tự động ($d_{\text{eff}}$):** Kiểm tra xem tăng $p$ có làm giảm ảnh hưởng của các vector riêng đuôi (trị riêng nhỏ hơn) của `SpectACl(N)` hay không, và cảnh báo khi áp dụng $p > 0.5$ cho đồ thị đa mật độ chưa chuẩn hóa. (Lưu ý: notebook 01 đo được phổ đuôi của `SpectACl(N)` trên Two Circles nằm trong $[0.87, 0.93]$, không phải $[0.40, 0.54]$ như bài báo viết.)
         4. **Ablation 4 — Tổng hợp Đối chiếu Các Biến thể Cải tiến** trên toàn bộ tập tổng hợp và thực tế.
+        5. **Ablation 5 — Chi phí bộ nhớ và thời gian theo kích thước $m$** (đồ thị $\epsilon$ của SpectACl so với đồ thị $k$-NN của SpectACl(N)), đo bằng `psutil`. Ablation này định lượng chi phí của việc chạy MNIST đủ 60k như bài báo.
+
+        Quy ước: mọi biến thể trong Ablation 1–4 (kể cả các hàng "gốc") chọn trị riêng theo `LA`, vì Split-SpectACl chỉ định nghĩa cho trị riêng dương; notebook 01 dùng `LM` theo định nghĩa của bài báo, nên các hàng "gốc" ở đây có thể lệch nhẹ so với Bảng 2 của notebook 01.
         """
     )
     return (mo,)
@@ -49,7 +52,9 @@ def _():
     from src.model_extensions import AdaptiveSpectACl
     from src.utils import (
         IEEE_COLORS,
+        MemoryMonitor,
         WandBTracker,
+        available_ram_gb,
         save_figure,
         save_results_json,
         set_global_seed,
@@ -69,10 +74,10 @@ def _():
     return (
         AdaptiveSpectACl,
         FIG_DIR,
-        IEEE_COLORS,
+        MemoryMonitor,
         RES_DIR,
         SEED,
-        SpectACl,
+        available_ram_gb,
         evaluate_clustering,
         generate_synthetic_dataset,
         load_mnist,
@@ -92,16 +97,13 @@ def _():
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Ablation 1 — So sánh Phép chiếu Vector riêng: `Signed` vs. `Abs (SpectACl)` vs. `Split-SpectACl`
+    mo.md(r"""
+    ## Ablation 1 — So sánh Phép chiếu Vector riêng: `Signed` vs. `Abs (SpectACl)` vs. `Split-SpectACl`
 
-        Với $W \ge 0$ đối xứng và $Wv = \lambda v$ ($\lambda > 0$), phân tách $v = v^+ - v^-$ thỏa:
-        $$\delta(v^+, W) = \lambda + \frac{(v^+)^\top W v^-}{\|v^+\|_2^2} \ge \lambda, \qquad \delta(v^-, W) \ge \lambda,$$
-        đồng thời nhân cảm sinh $(SS^\top)_{jl} = \sum_k \lambda_k \max(V_{jk} V_{lk}, 0)$ là **cận trên không âm chặt hơn** so với $(UU^\top)_{jl} = \sum_k |\lambda_k||V_{jk}V_{lk}|$.
-        """
-    )
-    return
+    Với $W \ge 0$ đối xứng và $Wv = \lambda v$ ($\lambda > 0$), phân tách $v = v^+ - v^-$ thỏa:
+    $$\delta(v^+, W) = \lambda + \frac{(v^+)^\top W v^-}{\|v^+\|_2^2} \ge \lambda, \qquad \delta(v^-, W) \ge \lambda,$$
+    đồng thời nhân cảm sinh $(SS^\top)_{jl} = \sum_k \lambda_k \max(V_{jk} V_{lk}, 0)$ là **cận trên không âm chặt hơn** so với $(UU^\top)_{jl} = \sum_k |\lambda_k||V_{jk}V_{lk}|$.
+    """)
 
 
 @app.cell
@@ -272,14 +274,11 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Ablation 2 — Tách bạch Loại Đồ thị ($\epsilon$, $k$-NN, SNN, Self-Tuning) $\times$ Chuẩn hóa Phân số $W_\alpha = D^{-\alpha} W D^{-\alpha}$
+    mo.md(r"""
+    ## Ablation 2 — Tách bạch Loại Đồ thị ($\epsilon$, $k$-NN, SNN, Self-Tuning) $\times$ Chuẩn hóa Phân số $W_\alpha = D^{-\alpha} W D^{-\alpha}$
 
-        Trong bài báo gốc, `SpectACl` dùng đồ thị $\epsilon$ chưa chuẩn hóa ($\alpha=0$), còn `SpectACl(N)` dùng đồ thị $k$-NN chuẩn hóa đối xứng ($\alpha=0.5$), khiến hai yếu tố **loại đồ thị** và **chuẩn hóa bậc** bị trộn lẫn. Thực nghiệm này tách riêng hai yếu tố trên cả 4 tập thực tế và khảo sát thêm bộ chọn tự động $\alpha = \text{auto}$.
-        """
-    )
-    return
+    Trong bài báo gốc, `SpectACl` dùng đồ thị $\epsilon$ chưa chuẩn hóa ($\alpha=0$), còn `SpectACl(N)` dùng đồ thị $k$-NN chuẩn hóa đối xứng ($\alpha=0.5$), khiến hai yếu tố **loại đồ thị** và **chuẩn hóa bậc** bị trộn lẫn. Thực nghiệm này tách riêng hai yếu tố trên cả 4 tập thực tế và khảo sát thêm bộ chọn tự động $\alpha = \text{auto}$.
+    """)
 
 
 @app.cell
@@ -293,7 +292,6 @@ def _(
     load_sloan,
     load_snap_email_eu,
     mo,
-    np,
     pd,
     plt,
     save_figure,
@@ -416,14 +414,11 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Ablation 3 — Trọng số Khuếch tán Lũy thừa ($|\lambda_k|^p$) & Chọn chiều Phổ Tự động ($d_{\text{eff}}$)
+    mo.md(r"""
+    ## Ablation 3 — Trọng số Khuếch tán Lũy thừa ($|\lambda_k|^p$) & Chọn chiều Phổ Tự động ($d_{\text{eff}}$)
 
-        Khi thay trọng số $|\lambda_k|^{1/2}$ bằng $|\lambda_k|^p$ ($p = t/2$), phép nhúng tương ứng với ma trận kề khuếch tán $t$-bước $W^t = V \Lambda^t V^\top$. Ta khảo sát tác động của $p \in \{0.0, 0.5, 1.0, 1.5, 2.0\}$ và chiến lược chọn $d$ tự động (`fixed`, `energy`, `eigengap`) trên *Two Circles* (chuẩn hóa vs. chưa chuẩn hóa) ở $d \in [10, 150]$, cũng như trên `MNIST (10k)` và `SNAP`.
-        """
-    )
-    return
+    Khi thay trọng số $|\lambda_k|^{1/2}$ bằng $|\lambda_k|^p$ ($p = t/2$), phép nhúng tương ứng với ma trận kề khuếch tán $t$-bước $W^t = V \Lambda^t V^\top$. Ta khảo sát tác động của $p \in \{0.0, 0.5, 1.0, 1.5, 2.0\}$ và chiến lược chọn $d$ tự động (`fixed`, `energy`, `eigengap`) trên *Two Circles* (chuẩn hóa vs. chưa chuẩn hóa) ở $d \in [10, 150]$, cũng như trên `MNIST (10k)` và `SNAP`.
+    """)
 
 
 @app.cell
@@ -558,14 +553,11 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Ablation 4 — Đối chiếu Tổng hợp Các Biến thể Cải tiến
+    mo.md(r"""
+    ## Ablation 4 — Đối chiếu Tổng hợp Các Biến thể Cải tiến
 
-        So sánh trực tiếp `SpectACl`, `SpectACl(N)`, `Split-SpectACl`, `Fractional-SpectACl` ($\alpha = 0.25$), và biến thể kết hợp `SNN-Split-SpectACl` ($\alpha = 0.25, p = 1.0$) trên toàn bộ bộ dữ liệu thực tế và tổng hợp.
-        """
-    )
-    return
+    So sánh trực tiếp `SpectACl`, `SpectACl(N)`, `Split-SpectACl`, `Fractional-SpectACl` ($\alpha = 0.25$), và biến thể kết hợp `SNN-Split-SpectACl` ($\alpha = 0.25, p = 1.0$) trên toàn bộ bộ dữ liệu thực tế và tổng hợp.
+    """)
 
 
 @app.cell
@@ -660,7 +652,119 @@ def _(
     )
 
     mo.vstack([mo.md("### Bảng tổng hợp Ablation 4: Đối chiếu các biến thể đề xuất"), ab4_df.round(4)])
-    return (ab4_df,)
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## Ablation 5 — Chi phí bộ nhớ và thời gian theo kích thước dữ liệu $m$
+
+    **Câu hỏi:** đồ thị $\epsilon$ (SpectACl) và đồ thị $k$-NN (SpectACl(N)) tốn bao nhiêu RAM và thời gian khi $m$ tăng? Đồ thị $k$-NN luôn có $\approx k m$ cạnh, còn đồ thị $\epsilon$ có $\mu m^2$ cạnh, với $\mu$ là tỉ lệ láng giềng trung bình của Bảng 1.
+
+    **Thiết lập:** tập con phân tầng của MNIST với $m \in \{2500, 5000, 10000, 20000\}$ (`seed = 42`). Với mỗi $m$ ta đo riêng hai bước: dựng đồ thị và phân rã trị riêng $d = 50$. `MemoryMonitor` (trong `src/utils.py`) dùng `psutil` lấy mẫu bộ nhớ thường trú (RSS) của tiến trình mỗi 20 ms, rồi báo phần tăng đỉnh so với lúc bắt đầu. `psutil` chỉ dùng để đo, không tham gia vào thuật toán, tiền xử lý hay tính độ đo (đúng phạm vi thầy cho phép).
+
+    Từ số cạnh đo được, ta khớp $\text{nnz} \approx c\, m^{a}$ (hồi quy trên thang log) để ngoại suy kích thước đồ thị $\epsilon$ cho MNIST đủ 60k của bài báo.
+    """)
+
+
+@app.cell
+def _(
+    FIG_DIR,
+    MemoryMonitor,
+    RES_DIR,
+    SEED,
+    available_ram_gb,
+    load_mnist,
+    mo,
+    np,
+    pd,
+    plt,
+    save_figure,
+    save_results_json,
+    tracker,
+):
+    from src.model import _truncated_eigendecomposition as _eig5
+    from src.model import build_epsilon_graph as _build_eps5
+    from src.model import build_knn_graph as _build_knn5
+    from src.model import normalize_adjacency as _normalize5
+
+    _ram_before = available_ram_gb()
+    _rows5 = []
+    for _m5 in [2500, 5000, 10000, 20000]:
+        _ds5 = load_mnist(n_samples=_m5, random_state=SEED)
+        for _graph in ["epsilon", "knn"]:
+            with MemoryMonitor() as _mon_g:
+                if _graph == "epsilon":
+                    _W5, _ = _build_eps5(_ds5.X)
+                else:
+                    _W5 = _normalize5(_build_knn5(_ds5.X, n_neighbors=10), alpha=0.5)
+            with MemoryMonitor() as _mon_e:
+                _eig5(_W5, d=50, which="LM", random_state=SEED)
+            _row5 = {
+                "m": _m5,
+                "graph": _graph,
+                "nnz": int(_W5.nnz),
+                "graph_MB": (_W5.data.nbytes + _W5.indices.nbytes + _W5.indptr.nbytes) / 1024**2,
+                "build_peak_MB": _mon_g.peak_mb,
+                "build_s": _mon_g.seconds,
+                "eig_peak_MB": _mon_e.peak_mb,
+                "eig_s": _mon_e.seconds,
+            }
+            _rows5.append(_row5)
+            tracker.log_run(
+                run_name=f"ab5_scaling_{_graph}_m{_m5}",
+                config={"ablation": "memory_scaling", "dataset": "MNIST", "m": _m5, "graph": _graph, "d": 50, "seed": SEED},
+                metrics={k: v for k, v in _row5.items() if k not in ("m", "graph")},
+                group="02_ablation_study",
+                tags=["ablation5", "psutil"],
+            )
+            del _W5
+    ab5_df = pd.DataFrame(_rows5)
+
+    # Fit nnz = c * m^a on the log scale and extrapolate to the paper's m = 60000.
+    _extrap = {}
+    for _graph in ["epsilon", "knn"]:
+        _sub = ab5_df[ab5_df["graph"] == _graph]
+        _a, _logc = np.polyfit(np.log(_sub["m"]), np.log(_sub["nnz"]), 1)
+        _nnz60 = float(np.exp(_logc) * 60000**_a)
+        # CSR with float64 data and int32 indices: 12 bytes per stored entry
+        _extrap[_graph] = {"exponent": float(_a), "nnz_60k": _nnz60, "csr_GB_60k": _nnz60 * 12 / 1024**3}
+
+    _fig12, _axes12 = plt.subplots(1, 2, figsize=(7.16, 2.4))
+    for _graph, _color, _label in [("epsilon", "#0072B2", r"đồ thị $\epsilon$ (SpectACl)"), ("knn", "#D55E00", r"10-NN chuẩn hóa (SpectACl(N))")]:
+        _sub = ab5_df[ab5_df["graph"] == _graph]
+        _axes12[0].loglog(_sub["m"], _sub["nnz"], marker="o", color=_color, label=_label)
+        _axes12[1].plot(_sub["m"], _sub["build_s"] + _sub["eig_s"], marker="o", color=_color, label=_label)
+    _m_ticks = sorted(ab5_df["m"].unique())
+    _axes12[0].minorticks_off()
+    _axes12[0].set_xticks(_m_ticks)
+    _axes12[0].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks])
+    _axes12[0].set_xlabel("$m$")
+    _axes12[0].set_ylabel("Số phần tử khác 0 của $W$")
+    _axes12[1].set_xticks(_m_ticks)
+    _axes12[1].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks])
+    _axes12[1].set_xlabel("$m$")
+    _axes12[1].set_ylabel("Dựng đồ thị + eigsh (s)")
+    _axes12[1].legend(fontsize=7, loc="upper left")
+    _fig12.tight_layout()
+    save_figure(_fig12, FIG_DIR / "fig12_memory_scaling")
+    plt.close(_fig12)
+
+    save_results_json(
+        {"available_ram_gb_at_start": _ram_before, "rows": ab5_df.to_dict(orient="records"), "extrapolation_60k": _extrap},
+        RES_DIR / "02_ablation_scaling.json",
+    )
+    mo.vstack(
+        [
+            mo.md(f"RAM trống lúc bắt đầu: **{_ram_before:.2f} GB**."),
+            ab5_df.round(3),
+            mo.md(
+                f"Ngoại suy cho $m = 60000$: đồ thị $\\epsilon$ cần khoảng **{_extrap['epsilon']['nnz_60k']/1e6:.0f} triệu** phần tử "
+                f"(≈ **{_extrap['epsilon']['csr_GB_60k']:.2f} GB** ở định dạng CSR, số mũ $a = {_extrap['epsilon']['exponent']:.2f}$), "
+                f"trong khi đồ thị 10-NN chỉ cần khoảng {_extrap['knn']['nnz_60k']/1e6:.1f} triệu phần tử ({_extrap['knn']['csr_GB_60k']:.3f} GB)."
+            ),
+        ]
+    )
 
 
 if __name__ == "__main__":

@@ -72,8 +72,8 @@ def _():
         RES_DIR,
         RobustSpectralClustering,
         SEED,
-        SpectralClustering,
         SpectACl,
+        SpectralClustering,
         build_knn_graph,
         build_snn_graph,
         connected_components,
@@ -94,14 +94,11 @@ def _():
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 3A — Bộ dữ liệu Mới 1: Fashion-MNIST (10k)
+    mo.md(r"""
+    ## Phần 3A — Bộ dữ liệu Mới 1: Fashion-MNIST (10k)
 
-        Đánh giá 7 phương pháp (`SpectACl`, `SpectACl(N)`, `SC`, `DBSCAN`, `RSC`, `Split-SpectACl(N)`, `SNN-Split (a=0.25, p=1.0)`) với đầy đủ 6 độ đo (**ACC, F1, NMI, ARI, Silhouette, DBI**) và phân tích định tính ma trận nhầm lẫn + hình ảnh đại diện cụm.
-        """
-    )
-    return
+    Đánh giá 7 phương pháp (`SpectACl`, `SpectACl(N)`, `SC`, `DBSCAN`, `RSC`, `Split-SpectACl(N)`, `SNN-Split (a=0.25, p=1.0)`) với đầy đủ 6 độ đo (**ACC, F1, NMI, ARI, Silhouette, DBI**) và phân tích định tính ma trận nhầm lẫn + hình ảnh đại diện cụm.
+    """)
 
 
 @app.cell
@@ -111,8 +108,8 @@ def _(
     FIG_DIR,
     RobustSpectralClustering,
     SEED,
-    SpectralClustering,
     SpectACl,
+    SpectralClustering,
     build_knn_graph,
     estimate_epsilon,
     evaluate_clustering,
@@ -175,7 +172,7 @@ def _(
     _run_f("SC", lambda: SpectralClustering(n_clusters=_r_f, affinity="precomputed", random_state=SEED, n_init=10).fit_predict(_W_knn_f))
     _eps_f = _sp_f.eps_ if _sp_f.eps_ is not None else estimate_epsilon(_X_f, min_neighbors=10)
     _run_f("DBSCAN", lambda: DBSCAN(eps=_eps_f, min_samples=10, n_jobs=-1).fit_predict(_X_f))
-    _run_f("RSC", lambda: RobustSpectralClustering(n_clusters=_r_f, n_neighbors=10, random_state=SEED).fit_predict(_X_f))
+    _run_f("RSC", lambda: RobustSpectralClustering(n_clusters=_r_f, random_state=SEED).fit_predict(_X_f))
     _run_f("Split-SpectACl(N)", lambda: AdaptiveSpectACl(n_clusters=_r_f, d=50, affinity="knn", alpha=0.5, projection="split", power_p=0.5, random_state=SEED).fit_predict(_X_f))
     _run_f("Power-SpectACl(N, p=1.5)", lambda: AdaptiveSpectACl(n_clusters=_r_f, d=50, affinity="knn", alpha=0.5, projection="abs", power_p=1.5, random_state=SEED).fit_predict(_X_f))
     _run_f("SNN-Split (a=0.25, p=1.0)", lambda: AdaptiveSpectACl(n_clusters=_r_f, d=50, affinity="snn", n_neighbors=20, alpha=0.25, projection="split", power_p=1.0, random_state=SEED).fit_predict(_X_f))
@@ -256,17 +253,14 @@ def _(
 
 @app.cell
 def _(mo):
-    mo.md(
-        r"""
-        ## Phần 3B — Bộ dữ liệu Mới 2: Cora Citation Network ($m = 2{,}708, r = 7$)
+    mo.md(r"""
+    ## Phần 3B — Bộ dữ liệu Mới 2: Cora Citation Network ($m = 2{,}708, r = 7$)
 
-        Khảo sát SpectACl và các cải tiến trên **3 chế độ biểu diễn đồ thị**:
-        1. **Thuần đồ thị trích dẫn ($W_{\text{cite}}$):** Tương tự SNAP, dùng trực tiếp ma trận kề thưa không trọng số (chứa nhiều thành phần liên thông rời rạc).
-        2. **Thuần đặc trưng văn bản ($X \in \{0,1\}^{2708 \times 1433}$):** Xây dựng đồ thị $\epsilon$, $k$-NN, hoặc SNN trên không gian túi từ chiều cao.
-        3. **Hợp nhất Đồ thị + Đặc trưng ($W_{\text{hybrid}} = W_{\text{cite}} + 0.5\,W_{\text{snn}}(X)$):** Khai thác đồng thời cấu trúc trích dẫn và tương đồng nội dung.
-        """
-    )
-    return
+    Khảo sát SpectACl và các cải tiến trên **3 chế độ biểu diễn đồ thị**:
+    1. **Thuần đồ thị trích dẫn ($W_{\text{cite}}$):** Tương tự SNAP, dùng trực tiếp ma trận kề thưa không trọng số (chứa nhiều thành phần liên thông rời rạc).
+    2. **Thuần đặc trưng văn bản ($X \in \{0,1\}^{2708 \times 1433}$):** Xây dựng đồ thị $\epsilon$, $k$-NN, hoặc SNN trên không gian túi từ chiều cao.
+    3. **Hợp nhất Đồ thị + Đặc trưng ($W_{\text{hybrid}} = W_{\text{cite}} + 0.5\,W_{\text{snn}}(X)$):** Khai thác đồng thời cấu trúc trích dẫn và tương đồng nội dung.
+    """)
 
 
 @app.cell
@@ -276,8 +270,8 @@ def _(
     FIG_DIR,
     RES_DIR,
     SEED,
-    SpectralClustering,
     SpectACl,
+    SpectralClustering,
     build_knn_graph,
     build_snn_graph,
     connected_components,
@@ -406,7 +400,6 @@ def _(
             cora_df.round(4),
         ]
     )
-    return cora_df, cora_graph_stats
 
 
 if __name__ == "__main__":

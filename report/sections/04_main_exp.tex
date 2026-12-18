@@ -1,7 +1,7 @@
 \section{Tái hiện Thực nghiệm Chính và Phân tích Sai lệch}
 \label{sec:exp_main}
 
-Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt hoàn toàn từ đầu bằng Python~3.14 (sử dụng \texttt{numpy}, \texttt{scipy}, \texttt{scikit-learn}, \texttt{networkx}) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế (Pulsar, Sloan, SNAP toàn phần và tập con phân tầng MNIST 10k nhằm đảm bảo khả năng chạy trực tuyến trên Molab), đồng thời báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure, NMI, ARI}) và độ đo nội tại (\textbf{Silhouette, DBI}).
+Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt từ đầu bằng Python~3.13.5 (chỉ dùng \texttt{numpy}, \texttt{scipy} và \texttt{scikit-learn}; \texttt{psutil} chỉ dùng để đo bộ nhớ trong Ablation~5) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế (Pulsar, Sloan, SNAP toàn phần và tập con phân tầng 10k của MNIST). Bài báo dùng đủ 60k ảnh MNIST. Máy thực nghiệm (Intel i5-6200U, 10~GB RAM) chỉ còn $1.6$--$2.3$~GB RAM trống, trong khi đồ thị $\epsilon$ 60k cần khoảng $0.45$~GB theo quy tắc $\epsilon$ của chúng tôi và khoảng $2$~GB nếu dày như $\mu = 0.05$ của Bảng~1 (ngoại suy ở Ablation~5, Mục~\ref{sec:ablation_new}), chưa kể bộ nhớ của DBSCAN và RSC. Vì vậy chúng tôi dùng tập con 10k, đồng thời báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure, NMI, ARI}) và độ đo nội tại (\textbf{Silhouette, DBI}).
 
 \subsection{Thực nghiệm trên dữ liệu tổng hợp (Hình~1--5)}
 
@@ -23,9 +23,9 @@ Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo �
 
 \textbf{Độ nhạy với nhiễu (Hình~\ref{fig:fig3_noise} và Hình~\ref{fig:fig4_clusters}):} Hình~\ref{fig:fig3_noise} biểu diễn đường cong $F$-measure trung bình ($\pm$ độ lệch chuẩn qua 5 hạt giống) khi tăng nhiễu từ $0.00$ đến $0.25$, và Hình~\ref{fig:fig4_clusters} minh họa kết quả phân cụm tại \texttt{noise=0.10}. Bảng~\ref{tab:syn_n010} tổng hợp đầy đủ bốn độ đo tại \texttt{noise=0.10}. Các xu hướng định tính của bài báo gốc được tái hiện trung thực:
 \begin{itemize}
-    \item Trên \textit{two moons}, SpectACl gặp đúng bệnh lý sụp đổ dấu tại \texttt{noise=0.0} ($F = 0.496 \pm 0.001$), nhưng phục hồi mạnh tại \texttt{noise=0.10} ($F = 0.960$, $\text{ACC}=0.960$, $\text{ARI}=0.845$), trong khi \texttt{SpectACl(N)} đạt gần hoàn hảo ($F = 0.999$, $\text{NMI}=0.991$). DBSCAN sụp đổ đột ngột từ \texttt{noise} $\ge 0.15$ ($F \approx 0.35$).
-    \item Trên \textit{two circles}, cả \texttt{SpectACl} ($F = 0.954$, $\text{ARI}=0.824$) lẫn \texttt{SpectACl(N)} ($F = 0.994$, $\text{ARI}=0.976$) vượt trội hoàn toàn so với SC ($F = 0.511$, $\text{ARI}=0.000$), RSC ($F = 0.398$) và DBSCAN ($F = 0.347$). Ở mức nhiễu rất cao (\texttt{noise=0.25}), \texttt{SpectACl} chưa chuẩn hóa ($F = 0.767$) bền vững hơn hẳn \texttt{SpectACl(N)} ($F = 0.610$).
-    \item Trên \textit{three blobs}, khi độ chồng lấn cụm cao, SC ($F=0.905$) và \texttt{SpectACl(N)} ($F=0.864$) ổn định hơn \texttt{SpectACl} ($F=0.685$) và RSC ($F=0.663$).
+    \item Trên \textit{two moons}, SpectACl gặp đúng bệnh lý sụp đổ dấu tại \texttt{noise=0.0} ($F = 0.495$), nhưng phục hồi mạnh tại \texttt{noise=0.10} ($F = 0.960$, $\text{ACC}=0.960$, $\text{ARI}=0.845$), trong khi \texttt{SpectACl(N)} ($F = 0.999$, $\text{NMI}=0.991$) và RSC ($F = 0.994$) đạt gần hoàn hảo. DBSCAN sụp đổ đột ngột từ \texttt{noise} $\ge 0.15$ ($F \approx 0.35$).
+    \item Trên \textit{two circles}, cả \texttt{SpectACl} ($F = 0.954$, $\text{ARI}=0.824$) lẫn \texttt{SpectACl(N)} ($F = 0.994$, $\text{ARI}=0.976$) vượt trội hoàn toàn so với SC ($F = 0.511$, $\text{ARI}=0.000$), RSC ($F = 0.504$) và DBSCAN ($F = 0.348$). Ở mức nhiễu rất cao (\texttt{noise=0.25}), \texttt{SpectACl} chưa chuẩn hóa ($F = 0.767$) bền vững hơn hẳn \texttt{SpectACl(N)} ($F = 0.610$).
+    \item Trên \textit{three blobs}, khi độ chồng lấn cụm cao, RSC ($F=0.911$), SC ($F=0.905$) và \texttt{SpectACl(N)} ($F=0.864$) tốt hơn hẳn \texttt{SpectACl} ($F=0.683$): mục tiêu mật độ trung bình không có lợi thế khi các cụm là khối lồi chồng lấn.
 \end{itemize}
 
 \begin{figure*}[!t]
@@ -55,22 +55,22 @@ Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo �
 \multirow{5}{*}{Moons}
  & SpectACl    & 0.9596 & 0.9595 & 0.7945 & 0.8450 \\
  & SpectACl(N) & \textbf{0.9991} & \textbf{0.9991} & \textbf{0.9906} & \textbf{0.9963} \\
- & RSC         & 0.5995 & 0.4920 & 0.1531 & 0.1169 \\
+ & RSC         & 0.9936 & 0.9936 & 0.9604 & 0.9750 \\
  & SC          & 0.9259 & 0.9256 & 0.6616 & 0.7280 \\
  & DBSCAN      & 0.9827 & 0.9912 & 0.9317 & 0.9654 \\
 \midrule
 \multirow{5}{*}{Circles}
  & SpectACl    & 0.9539 & 0.9538 & 0.7732 & 0.8240 \\
  & SpectACl(N) & \textbf{0.9939} & \textbf{0.9939} & \textbf{0.9474} & \textbf{0.9756} \\
- & RSC         & 0.5133 & 0.3979 & 0.0186 & 0.0009 \\
+ & RSC         & 0.5043 & 0.5041 & 0.0001 & $-0.0006$ \\
  & SC          & 0.5111 & 0.5109 & 0.0006 & 0.0001 \\
  & DBSCAN      & 0.5061 & 0.3475 & 0.0099 & 0.0001 \\
 \midrule
 \multirow{5}{*}{Blobs}
- & SpectACl    & 0.6801 & 0.6846 & 0.4667 & 0.4177 \\
+ & SpectACl    & 0.6787 & 0.6832 & 0.4642 & 0.4140 \\
  & SpectACl(N) & 0.8669 & 0.8636 & 0.6948 & 0.6926 \\
- & RSC         & 0.7156 & 0.6627 & 0.5372 & 0.5028 \\
- & SC          & \textbf{0.9048} & \textbf{0.9046} & \textbf{0.7305} & \textbf{0.7569} \\
+ & RSC         & \textbf{0.9109} & \textbf{0.9110} & \textbf{0.7417} & \textbf{0.7702} \\
+ & SC          & 0.9048 & 0.9046 & 0.7305 & 0.7569 \\
  & DBSCAN      & 0.5288 & 0.4176 & 0.3987 & 0.3263 \\
 \bottomrule
 \end{tabular}
@@ -95,71 +95,99 @@ Bảng~\ref{tab:real_stats} tóm tắt đặc trưng của bốn bộ dữ liệ
 \label{tab:real_stats}
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrrcc@{}}
+\begin{tabular}{@{}lrrrccc@{}}
 \toprule
-\textbf{Dữ liệu} & $m$ & $n$ & $r$ & $\mu(\mathcal{N}_\epsilon/m)$ & $\epsilon$ \\
+\textbf{Dữ liệu} & $m$ & $n$ & $r$ & $\mu$ (nhóm) & $\mu$ (bài báo) & $\epsilon$ \\
 \midrule
-Pulsar       & 17\,898 & 8   & 2  & $0.027 \pm 0.024$ & 0.665 \\
-Sloan        & 10\,000 & 16  & 3  & $0.018 \pm 0.018$ & 1.773 \\
-MNIST (10k)  & 10\,000 & 784 & 10 & $0.030 \pm 0.037$ & 7.336 \\
-SNAP         & 1\,005  & --  & 42 & $0.032 \pm 0.037$ & -- \\
+Pulsar       & 17\,898 & 8 & 2 & $0.027 \pm 0.024$ & $0.11 \pm 0.08$ & 0.665 \\
+Sloan        & 10\,000 & 16 & 3 & $0.018 \pm 0.018$ & $0.09 \pm 0.07$ & 1.773 \\
+MNIST (10k)  & 10\,000 & 784 & 10 & $0.030 \pm 0.037$ & $0.05 \pm 0.06$ & 7.336 \\
+SNAP         & 1\,005 & -- & 42 & $0.032 \pm 0.037$ & $0.05 \pm 0.06$ & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table*}[!t]
 \centering
-\caption{So sánh kết quả tái hiện trên dữ liệu thực tế với Bảng~2 của bài báo gốc (báo cáo đủ 4 độ đo ACC, F1, NMI, ARI và độ lệch tương đối $\Delta_{\mathrm{rel}}$ của NMI).}
+\caption{So sánh kết quả tái hiện trên dữ liệu thực tế với Bảng~2 của bài báo gốc: ACC, F1, ARI, AMI, NMI và độ lệch tương đối $\Delta_{\mathrm{rel}}$ của NMI. Giá trị của bài báo cho MNIST là trên đủ 60k ảnh.}
 \label{tab:real_repro}
 \renewcommand{\arraystretch}{1.12}
 \setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}llccccccc@{}}
+\begin{tabular}{@{}llcccccccc@{}}
 \toprule
-\textbf{Dữ liệu} & \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{ARI} & \textbf{NMI (Nhóm)} & \textbf{NMI (Bài báo)} & $\Delta_{\mathrm{rel}}$ \textbf{(\%)} & \textbf{Thời gian (s)} \\
+\textbf{Dữ liệu} & \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{ARI} & \textbf{AMI} & \textbf{NMI (Nhóm)} & \textbf{NMI (Bài báo)} & $\Delta_{\mathrm{rel}}$ \textbf{(\%)} & \textbf{Thời gian (s)} \\
 \midrule
 \multirow{5}{*}{Pulsar}
- & SpectACl    & 0.6077 & 0.5169 & 0.0448 & 0.1084 & 0.151 & $-28.2\%$ & 10.92 \\
- & SpectACl(N) & 0.8966 & 0.7616 & 0.4579 & 0.2861 & 0.005 & $+5622.7\%$ & 26.74 \\
- & DBSCAN      & 0.9063 & 0.6692 & 0.3159 & 0.1442 & 0.001 & $+14315.9\%$ & 0.57 \\
- & SC          & \textbf{0.9334} & \textbf{0.8206} & \textbf{0.5893} & \textbf{0.3863} & 0.025 & $+1445.4\%$ & 26.84 \\
- & RSC         & 0.9083 & 0.4760 & $-0.0003$ & 0.0001 & 0.026 & $-99.6\%$ & 12.75 \\
+ & SpectACl    & 0.6077 & 0.5169 & 0.0448 & 0.1083 & 0.1084 & 0.151 & $-28.2\%$ & 5.21 \\
+ & SpectACl(N) & 0.8966 & 0.7616 & 0.4579 & 0.2861 & 0.2861 & 0.005 & $+5622.7\%$ & 4.40 \\
+ & DBSCAN      & 0.9063 & 0.6692 & 0.3159 & 0.1437 & 0.1442 & 0.001 & $+14315.9\%$ & 0.71 \\
+ & SC          & \textbf{0.9334} & \textbf{0.8206} & \textbf{0.5893} & \textbf{0.3863} & \textbf{0.3863} & 0.025 & $+1445.4\%$ & 14.82 \\
+ & RSC         & 0.9331 & 0.8190 & 0.5862 & 0.3821 & 0.3822 & 0.026 & $+1369.9\%$ & 1.23 \\
 \midrule
 \multirow{5}{*}{Sloan}
- & SpectACl    & 0.4747 & 0.4590 & 0.0952 & 0.2198 & 0.224 & $\mathbf{-1.9\%}$ & 12.56 \\
- & SpectACl(N) & \textbf{0.6440} & 0.4704 & 0.1776 & 0.1267 & 0.071 & $+78.4\%$ & 29.14 \\
- & DBSCAN      & 0.5514 & \textbf{0.5311} & 0.2225 & 0.2230 & 0.320 & $-30.3\%$ & 1.02 \\
- & SC          & 0.5938 & 0.5182 & \textbf{0.2261} & \textbf{0.2249} & 0.098 & $+129.5\%$ & 4.33 \\
- & RSC         & 0.4890 & 0.2255 & $-0.0045$ & 0.0086 & 0.027 & $-68.2\%$ & 6.07 \\
+ & SpectACl    & 0.4673 & 0.4522 & 0.0872 & 0.2169 & 0.2170 & 0.224 & $\mathbf{-3.1\%}$ & 1.81 \\
+ & SpectACl(N) & \textbf{0.6440} & 0.4704 & 0.1776 & 0.1265 & 0.1267 & 0.071 & $+78.4\%$ & 2.37 \\
+ & DBSCAN      & 0.5514 & \textbf{0.5311} & 0.2225 & 0.2221 & 0.2230 & 0.320 & $-30.3\%$ & 0.42 \\
+ & SC          & 0.5938 & 0.5182 & 0.2261 & 0.2247 & 0.2249 & 0.098 & $+129.5\%$ & 0.82 \\
+ & RSC         & 0.5970 & 0.5205 & \textbf{0.2304} & \textbf{0.2276} & \textbf{0.2278} & 0.027 & $+743.7\%$ & 1.45 \\
 \midrule
 \multirow{5}{*}{MNIST (10k)}
- & SpectACl    & 0.3985 & 0.4043 & 0.1559 & 0.3669 & 0.339 & $\mathbf{+8.2\%}$ & 14.91 \\
- & SpectACl(N) & 0.6400 & 0.6237 & 0.5043 & 0.6800 & 0.756 & $\mathbf{-10.0\%}$ & 13.06 \\
- & DBSCAN      & 0.1178 & 0.0298 & 0.0003 & 0.0055 & 0.005 & $\mathbf{+9.9\%}$ & 2.45 \\
- & SC          & 0.6606 & 0.6529 & 0.5550 & 0.7002 & 0.753 & $\mathbf{-7.0\%}$ & 24.86 \\
- & RSC         & \textbf{0.8170} & \textbf{0.7813} & \textbf{0.7365} & \textbf{0.8009} & 0.740 & $\mathbf{+8.2\%}$ & 7.74 \\
+ & SpectACl    & 0.4014 & 0.4078 & 0.1550 & 0.3617 & 0.3629 & 0.339 & $\mathbf{+7.0\%}$ & 9.75 \\
+ & SpectACl(N) & 0.6400 & 0.6237 & 0.5043 & 0.6795 & 0.6800 & 0.756 & $-10.0\%$ & 5.24 \\
+ & DBSCAN      & 0.1178 & 0.0298 & 0.0003 & 0.0051 & 0.0055 & 0.005 & $\mathbf{+9.9\%}$ & 3.79 \\
+ & SC          & \textbf{0.6606} & \textbf{0.6529} & \textbf{0.5550} & \textbf{0.6997} & \textbf{0.7002} & 0.753 & $\mathbf{-7.0\%}$ & 15.20 \\
+ & RSC         & 0.6444 & 0.6392 & 0.5324 & 0.6820 & 0.6826 & 0.740 & $\mathbf{-7.8\%}$ & 4.48 \\
 \midrule
 \multirow{3}{*}{SNAP}
- & SpectACl    & 0.3313 & 0.2752 & 0.0945 & 0.4699 & 0.232 & $+102.6\%$ & 0.61 \\
- & SpectACl(N) & \textbf{0.4358} & \textbf{0.3546} & \textbf{0.2144} & \textbf{0.5725} & 0.104 & $+450.5\%$ & 0.48 \\
- & SC          & 0.3224 & 0.2635 & 0.0433 & 0.4303 & 0.240 & $+79.3\%$ & 1.60 \\
+ & SpectACl    & 0.3184 & 0.2461 & 0.1049 & 0.3480 & 0.4538 & 0.232 & $+95.6\%$ & 0.14 \\
+ & SpectACl(N) & \textbf{0.4428} & \textbf{0.3291} & \textbf{0.2124} & \textbf{0.4829} & \textbf{0.5684} & 0.104 & $+446.6\%$ & 0.19 \\
+ & SC          & 0.3224 & 0.2635 & 0.0433 & 0.3306 & 0.4303 & 0.240 & $+79.3\%$ & 0.35 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Tái hiện Hình~6 (Phong cách chữ viết tay trên MNIST):} Hình~\ref{fig:fig6_mnist} trực quan hóa mẫu đại diện từ 3 cụm của \texttt{SpectACl} chưa chuẩn hóa trên MNIST (10k). Tương đồng chặt chẽ với bài báo gốc: một số cụm đạt độ thuần khiết rất cao (ví dụ cụm $Y_{\cdot,7}$ chứa hoàn toàn chữ số \texttt{0}), trong khi các cụm khác gom theo đặc trưng nét nghiêng mảnh ($Y_{\cdot,1}$ gộp \texttt{1} và \texttt{4} nghiêng) hoặc nét mở trung bình ($Y_{\cdot,2}$ gộp \texttt{4, 8, 5, 2}). Điều này giải thích trực quan vì sao \texttt{SpectACl} chỉ đạt $\text{NMI}=0.367$ so với $0.680$ của \texttt{SpectACl(N)}.
+\textbf{Tái hiện Hình~6 (Phong cách chữ viết tay trên MNIST):} Hình~\ref{fig:fig6_mnist} trực quan hóa mẫu đại diện từ 3 cụm của \texttt{SpectACl} chưa chuẩn hóa trên MNIST (10k). Giống bài báo gốc, có cụm rất thuần (cụm $Y_{\cdot,0}$ gồm chữ số \texttt{0} nét đậm), còn các cụm khác gom theo nét chữ thay vì nhãn: $Y_{\cdot,8}$ trộn \texttt{9, 7, 8, 4} nét đậm và $Y_{\cdot,7}$ trộn \texttt{7, 9, 5, 8} có nét ngang trên. Điều này giải thích vì sao \texttt{SpectACl} chỉ đạt $\text{NMI}=0.363$ so với $0.680$ của \texttt{SpectACl(N)}.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\columnwidth]{figures/fig6_mnist_styles.pdf}
-\caption{Tái hiện Hình~6 trên MNIST (10k): \texttt{SpectACl} chưa chuẩn hóa tạo ra cụm thuần số \texttt{0} ($Y_{\cdot,7}$) nhưng đồng thời gom cụm theo phong cách nét chữ ($Y_{\cdot,1}, Y_{\cdot,2}$) thay vì nhãn chữ số.}
+\caption{Tái hiện Hình~6 trên MNIST (10k): \texttt{SpectACl} chưa chuẩn hóa tạo ra cụm thuần số \texttt{0} ($Y_{\cdot,0}$) nhưng đồng thời gom cụm theo phong cách nét chữ ($Y_{\cdot,8}, Y_{\cdot,7}$) thay vì nhãn chữ số. Mỗi hàng là 6 ảnh chọn ngẫu nhiên (\texttt{seed=42}) từ một cụm.}
 \label{fig:fig6_mnist}
 \end{figure}
 
 \subsection{Phân tích sai lệch định lượng (Discrepancy Analysis)}
-Từ Bảng~\ref{tab:real_repro} và thực nghiệm chẩn đoán có kiểm soát (so sánh \texttt{StandardScaler} vs. \texttt{MinMaxScaler}, \texttt{eig\_which='LA'} vs. \texttt{'LM'}, và \texttt{NMI arithmetic} vs. \texttt{geometric}), các nguyên nhân cốt lõi gây ra sai lệch so với Bảng~2 của bài báo được xác định rõ như sau:
+Bài báo không công bố cách tiền xử lý Pulsar/Sloan, cách dựng đồ thị SNAP, và mã nguồn gốc (trang \texttt{sfb876.tu-dortmund.de/spectacl} ghi trong bài hiện trả về lỗi 404). Vì vậy chúng tôi dùng một ``dấu vân tay'' có thể kiểm chứng: Bảng~1 của bài báo công bố mật độ láng giềng $\mu$ của từng đồ thị. Nếu đồ thị của chúng tôi có $\mu$ khác, chắc chắn đồ thị khác. Bảng~\ref{tab:disc} tóm tắt các chẩn đoán trong notebook \texttt{01\_main\_experiments.py}.
+
+\begin{table}[!t]
+\centering
+\caption{Chẩn đoán sai lệch trên Pulsar và Sloan (NMI). \textit{heur.}: $\epsilon$ theo quy tắc 90\%/10 láng giềng; \textit{$\mu$-khớp}: $\epsilon$ chọn để $\mu$ bằng Bảng~1 của bài báo.}
+\label{tab:disc}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+\textbf{Dữ liệu} & \textbf{Thiết lập} & $\mu$ & \textbf{SpA} & \textbf{SpA(N)} & \textbf{SC} & \textbf{DBSCAN} \\
+\midrule
+Pulsar & thô, heur. & 0.011 & 0.089 & 0.009 & 0.025 & 0.104 \\
+       & thô, $\mu$-khớp & 0.111 & 0.111 & 0.009 & \textbf{0.025} & \textbf{0.001} \\
+       & z-score, heur. & 0.027 & 0.108 & 0.286 & 0.386 & 0.144 \\
+       & z-score, $\mu$-khớp & 0.113 & 0.115 & 0.286 & 0.386 & 0.011 \\
+       & \textit{bài báo} & \textit{0.11} & \textit{0.151} & \textit{0.005} & \textit{0.025} & \textit{0.001} \\
+\midrule
+Sloan  & z-score, heur. & 0.018 & 0.217 & 0.127 & 0.225 & 0.223 \\
+       & z-score, $\mu$-khớp & 0.087 & \textbf{0.236} & 0.127 & 0.225 & 0.003 \\
+       & thô, $\mu$-khớp & 0.088 & 0.121 & 0.016 & 0.006 & 0.225 \\
+       & \textit{bài báo} & \textit{0.09} & \textit{0.224} & \textit{0.071} & \textit{0.098} & \textit{0.320} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{enumerate}
-    \item \textbf{Khớp rất sát trên Sloan và MNIST:} Trên Sloan, \texttt{SpectACl} đạt $\text{NMI}=0.2198$ so với $0.224$ ($\Delta_{\mathrm{rel}} = -1.9\%$). Trên MNIST, tất cả 5 thuật toán đều giữ độ lệch nhỏ trong khoảng $\pm 7\text{--}10\%$ và giữ nguyên thứ tự tương đối (\texttt{SpectACl(N), SC, RSC} $\gg$ \texttt{SpectACl} $\gg$ \texttt{DBSCAN}); mức giảm nhẹ $-10\%$ của \texttt{SpectACl(N)} ($0.680$ vs. $0.756$) đến trực tiếp từ việc dùng tập con phân tầng 10k theo Core Scope thay vì toàn bộ 60k ảnh (đồ thị 10-NN thưa hơn trên không gian 784 chiều).
-    \item \textbf{Tác động quyết định của chuẩn hóa đặc trưng trên Pulsar và Sloan:} Trong Bảng~1 gốc, bài báo ghi nhận $n=9$ (HTRU2 chuẩn UCI chỉ có $n=8$ đặc trưng số + 1 nhãn) và $\mu = 0.11 \pm 0.08$ trên Pulsar (cao gấp 4 lần $\mu = 0.027$ của chúng tôi sau \texttt{StandardScaler}). Do các thuộc tính gốc của Pulsar có thang đo chênh lệch hàng chục lần (DM-SNR so với kurtosis), việc bài báo không chuẩn hóa z-score (hoặc chỉ dùng dữ liệu thô) khiến đồ thị $k$-NN của \texttt{SpectACl(N)} và SC bị chi phối hoàn toàn bởi vài chiều phương sai lớn và sụp đổ ($\text{NMI}=0.005$ và $0.025$). Khi áp dụng \texttt{StandardScaler} chuẩn mực, \texttt{SpectACl(N)} tăng vọt lên $0.2861$ và SC đạt $0.3863$. Thực nghiệm chẩn đoán trên \texttt{MinMaxScaler} cho \texttt{SpectACl} cũng làm NMI Pulsar tăng từ $0.1084$ lên $0.1167$, xác nhận độ nhạy mạnh của $\epsilon$-graph với thang đo đặc trưng.
-    \item \textbf{Sự khác biệt tiền xử lý đồ thị và nút cô lập trên SNAP:} Bài báo báo cáo $\mu = 0.05 \pm 0.06$ trên SNAP, trong khi đồ thị vô hướng chuẩn Stanford \texttt{email-Eu-core} ($1{,}005$ nút, $16{,}064$ cạnh sau khi bỏ vòng tự khép) có $\mu = 0.032 \pm 0.037$. Quan trọng hơn, việc chúng tôi xử lý an toàn các nút bậc $0$ trong $D_{\mathrm{deg}}^{-1/2}$ và dùng \texttt{which='LA'} giúp cả \texttt{SpectACl} ($0.470$), \texttt{SpectACl(N)} ($0.573$) lẫn SC ($0.430$) đạt NMI cao hơn rõ rệt so với báo cáo gốc.
-    \item \textbf{Ảnh hưởng của \texttt{eig\_which} (\texttt{LA} vs. \texttt{LM}) và phiên bản \texttt{NMI}:} Kiểm chứng chẩn đoán cho thấy chọn \texttt{LA} luôn bằng hoặc tốt hơn \texttt{LM} (ví dụ trên SNAP chưa chuẩn hóa: \texttt{LA} đạt $\text{NMI}=0.4699$ so với \texttt{LM} $0.4538$; trên Sloan \texttt{MinMax}: \texttt{LA} $0.1909$ vs. \texttt{LM} $0.1789$) do tránh đưa các trị riêng âm lớn vào nhúng. Ngoài ra, \texttt{scikit-learn} phiên bản 2018--2019 mặc định dùng trung bình nhân (\texttt{geometric}) cho NMI (trên Pulsar, $\text{NMI}_{\mathrm{geom}}=0.1175$ cao hơn $\text{NMI}_{\mathrm{arith}}=0.1084$ gần $1\%$).
+    \item \textbf{Quy tắc chọn $\epsilon$ của bài báo không sinh ra $\mu$ của Bảng~1.} Với quy tắc ``90\% điểm có ít nhất 10 láng giềng'', $\mu$ của chúng tôi thấp hơn bài báo 3--8 lần trên mọi cách chuẩn hóa (Pulsar: $0.011$--$0.032$ so với $0.11$; Sloan: $0.007$--$0.018$ so với $0.09$). Trên MNIST độ lệch nhỏ hơn ($0.030$ so với $0.05$); một phần có thể do dùng tập con 10k. Tức là đồ thị của tác giả dày hơn nhiều so với mô tả.
+    \item \textbf{Pulsar: bài báo gần như chắc chắn dùng dữ liệu thô.} Khi giữ nguyên dữ liệu thô và chọn $\epsilon$ cho $\mu = 0.111$, ba baseline khớp bài báo: SC $0.025$ (bài báo $0.025$), DBSCAN $0.001$ ($0.001$), SpectACl(N) $0.009$ ($0.005$). Độ lệch chuẩn của mật độ cũng khớp ($\pm 0.075$ so với $\pm 0.08$). SpectACl đạt $0.111$ so với $0.151$ ($-27\%$); đây là sai lệch còn lại duy nhất chưa giải thích được. Ngược lại, sau khi chuẩn hóa z-score, SC/SpectACl(N)/RSC đạt NMI $0.29$--$0.39$, cao hơn bài báo hơn mười lần: kết luận ``SpectACl tốt nhất trên Pulsar'' của bài báo phụ thuộc vào việc không chuẩn hóa dữ liệu. Bảng~1 ghi $n = 9$ cho Pulsar, khớp với 8 thuộc tính cộng cột nhãn của tệp CSV; chúng tôi không dùng nhãn làm đặc trưng.
+    \item \textbf{Sloan: SpectACl khớp tốt khi $\mu$ khớp.} Với z-score và $\epsilon$ cho $\mu = 0.087$, SpectACl đạt $0.236$ so với $0.224$ ($+5.4\%$; với quy tắc $\epsilon$ gốc là $-3.1\%$). Các baseline thì không khớp ở thiết lập nào: DBSCAN bài báo đạt $0.320$, trong khi của chúng tôi tối đa $0.225$; SC và SpectACl(N) của bài báo ($0.098$, $0.071$) cũng không trùng với thiết lập nào. Tệp Sloan có các cột định danh (\texttt{specobjid}, \texttt{plate}, \texttt{mjd}, \dots) mà bài báo không nói đã loại hay giữ, nên chúng tôi không truy được nguyên nhân.
+    \item \textbf{MNIST: khớp tốt dù dùng tập con.} Cả năm thuật toán lệch không quá $\pm 10\%$ và giữ đúng thứ tự (SC, SpectACl(N), RSC $\gg$ SpectACl $\gg$ DBSCAN). Phần còn lệch có thể một phần do dùng 10k thay vì 60k ảnh; chúng tôi chưa kiểm chứng được điều này trên máy hiện có.
+    \item \textbf{SNAP: không biến thể nào tái hiện được bài báo, và số của bài báo gần mức ngẫu nhiên.} Chỉ $W = A + A^\top$ giữ khuyên cho $\mu = 0.0506 \pm 0.0598$, khớp $0.05 \pm 0.06$ của Bảng~1. Nhưng trên cả bốn cách dựng $W$ (nhị phân/đếm, có/không khuyên), NMI của SpectACl nằm trong $[0.43, 0.45]$, của SpectACl(N) trong $[0.49, 0.57]$, của SC trong $[0.43, 0.47]$. Một phân hoạch ngẫu nhiên 42 cụm đã có NMI $\approx 0.20$, nên các giá trị $0.232$ và $0.240$ của bài báo chỉ nhỉnh hơn ngẫu nhiên, còn $0.104$ của SpectACl(N) thấp hơn ngẫu nhiên. Vì vậy chúng tôi báo cáo thêm AMI (hiệu chỉnh ngẫu nhiên): SpectACl(N) đạt $\text{AMI} = 0.483$, SpectACl $0.348$, SC $0.331$.
+    \item \textbf{RSC.} Với bản cài đặt theo đúng thuật toán của Bojchevski et al.\ và tham số mặc định của họ, RSC bám sát SC trên mọi tập (Pulsar $0.382$, Sloan $0.228$, MNIST $0.683$ so với $0.740$ của bài báo). Giá trị $0.026$ trên Pulsar của bài báo cũng phù hợp với giả thuyết dữ liệu thô ở mục~2, vì SC trên dữ liệu thô cho đúng $0.025$.
+    \item \textbf{\texttt{LM} hay \texttt{LA} và phiên bản NMI không phải nguyên nhân chính.} Chọn trị riêng theo \texttt{LA} thay vì \texttt{LM} thay đổi NMI trên Pulsar/Sloan tối đa $0.012$ (Sloan min-max). \texttt{scikit-learn} trước bản 0.22 mặc định chuẩn hóa NMI bằng trung bình nhân; trên dữ liệu của chúng tôi chênh lệch giữa trung bình nhân và trung bình cộng tối đa $0.022$ (SC trên SNAP), còn lại dưới $0.01$ (cột \texttt{NMI\_geom} trong \texttt{results/01\_main\_experiments.json}).
 \end{enumerate}

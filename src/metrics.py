@@ -16,6 +16,7 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linear_sum_assignment
 from sklearn.metrics import (
+    adjusted_mutual_info_score,
     adjusted_rand_score,
     calinski_harabasz_score,
     davies_bouldin_score,
@@ -157,7 +158,7 @@ def evaluate_clustering(
     Returns
     -------
     dict of str -> float
-        Dictionary containing ACC, F1, NMI, ARI (when y_true is given),
+        Dictionary containing ACC, F1, NMI, NMI_geom, ARI, AMI (when y_true is given),
         Silhouette, DBI, CHI (when X is given and >=2 clusters exist),
         n_clusters_found, and AvgDensity (when W is given).
     """
@@ -179,6 +180,9 @@ def evaluate_clustering(
             normalized_mutual_info_score(y_t, y_p, average_method="geometric")
         )
         results["ARI"] = float(adjusted_rand_score(y_t, y_p))
+        # Chance-adjusted NMI: with many clusters (SNAP has r = 42) even a random
+        # partition reaches NMI ~ 0.20, so AMI is reported alongside NMI.
+        results["AMI"] = float(adjusted_mutual_info_score(y_t, y_p))
 
     if X is not None:
         X_arr = np.asarray(X, dtype=np.float64)

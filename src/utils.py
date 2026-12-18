@@ -9,6 +9,9 @@ import hashlib
 import json
 import os
 import random
+import threading
+import time
+import warnings
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
@@ -247,5 +250,64 @@ class WandBTracker:
             run_id = run.url or run.id
             run.finish()
             return run_id
-        except Exception:
+        except Exception as exc:  # logging must never stop an experiment
+            warnings.warn(f"W&B logging of run '{run_name}' failed: {exc}", RuntimeWarning)
             return None
+
+
+def available_ram_gb() -> float:
+    """Return the currently available system RAM in GB (psutil).
+
+    Used only to check, before a large run such as the full 60k MNIST epsilon
+    graph, that the machine has enough free memory (approved use of psutil).
+    """
+    import psutil
+
+    return psutil.virtual_memory().available / 1024**3
+
+
+class MemoryMonitor:
+    """Measure wall time and peak resident memory (RSS) of a code block.
+
+    A daemon thread samples the RSS of the current process with psutil every
+    ``interval`` seconds; ``peak_mb`` is the largest RSS seen minus the RSS at
+    entry, i.e. the extra memory the block needed. Used only for the memory and
+    runtime ablation (approved use of psutil), never inside the algorithms.
+
+    Example
+    -------
+    >>> with MemoryMonitor() as mon:
+    ...     W, eps = build_epsilon_graph(X)
+    >>> mon.peak_mb, mon.seconds
+    """
+
+    def __init__(self, interval: float = 0.02) -> None:
+        self.interval = interval
+        self.peak_mb = 0.0
+        self.seconds = 0.0
+        self._stop = threading.Event()
+
+    def _sample(self) -> None:
+        while not self._stop.is_set():
+            rss = self._proc.memory_info().rss
+            if rss > self._peak:
+                self._peak = rss
+            time.sleep(self.interval)
+
+    def __enter__(self) -> "MemoryMonitor":
+        import psutil
+
+        self._proc = psutil.Process()
+        self._base = self._proc.memory_info().rss
+        self._peak = self._base
+        self._thread = threading.Thread(target=self._sample, daemon=True)
+        self._t0 = time.perf_counter()
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc: Any) -> None:
+        self.seconds = time.perf_counter() - self._t0
+        self._stop.set()
+        self._thread.join()
+        self._peak = max(self._peak, self._proc.memory_info().rss)
+        self.peak_mb = (self._peak - self._base) / 1024**2

@@ -67,136 +67,136 @@
   "synthetic_summary_noise010": {
     "('F1', 'mean')": {
       "('blobs', 'DBSCAN')": 0.417649924893455,
-      "('blobs', 'RSC')": 0.6626868798811214,
+      "('blobs', 'RSC')": 0.9109543922891332,
       "('blobs', 'SC')": 0.9046045940979337,
-      "('blobs', 'SpectACl')": 0.6846373644532406,
+      "('blobs', 'SpectACl')": 0.6832041289993198,
       "('blobs', 'SpectACl(N)')": 0.8635619187401826,
       "('circles', 'DBSCAN')": 0.3474865659226686,
-      "('circles', 'RSC')": 0.39785087408616093,
+      "('circles', 'RSC')": 0.5041041308082901,
       "('circles', 'SC')": 0.5109028910307087,
       "('circles', 'SpectACl')": 0.9537650265229285,
       "('circles', 'SpectACl(N)')": 0.9938665962654483,
       "('moons', 'DBSCAN')": 0.9911855570540082,
-      "('moons', 'RSC')": 0.49197971653704764,
+      "('moons', 'RSC')": 0.9935956043774414,
       "('moons', 'SC')": 0.9256444786918117,
       "('moons', 'SpectACl')": 0.9595290481351162,
       "('moons', 'SpectACl(N)')": 0.9990666644740667
     },
     "('F1', 'std')": {
       "('blobs', 'DBSCAN')": 0.20496014172815405,
-      "('blobs', 'RSC')": 0.3086436530821681,
+      "('blobs', 'RSC')": 0.07559335048008423,
       "('blobs', 'SC')": 0.07711025908562523,
-      "('blobs', 'SpectACl')": 0.17732431876780064,
+      "('blobs', 'SpectACl')": 0.17511434287828145,
       "('blobs', 'SpectACl(N)')": 0.11330564413460824,
       "('circles', 'DBSCAN')": 0.004712149624891734,
-      "('circles', 'RSC')": 0.06010346303943771,
+      "('circles', 'RSC')": 0.003521797117963811,
       "('circles', 'SC')": 0.009571973501949453,
       "('circles', 'SpectACl')": 0.006561197964617647,
       "('circles', 'SpectACl(N)')": 0.0013663223587493652,
       "('moons', 'DBSCAN')": 0.001409569462283693,
-      "('moons', 'RSC')": 0.2164425991138174,
+      "('moons', 'RSC')": 0.01209837498645041,
       "('moons', 'SC')": 0.029415750246764828,
       "('moons', 'SpectACl')": 0.007792458276949311,
       "('moons', 'SpectACl(N)')": 0.0007601200165338823
     },
     "('ACC', 'mean')": {
       "('blobs', 'DBSCAN')": 0.5287999999999999,
-      "('blobs', 'RSC')": 0.7156,
+      "('blobs', 'RSC')": 0.9109333333333334,
       "('blobs', 'SC')": 0.9048,
-      "('blobs', 'SpectACl')": 0.6801333333333333,
+      "('blobs', 'SpectACl')": 0.6786666666666666,
       "('blobs', 'SpectACl(N)')": 0.8669333333333334,
       "('circles', 'DBSCAN')": 0.5061333333333333,
-      "('circles', 'RSC')": 0.5133333333333334,
+      "('circles', 'RSC')": 0.5042666666666668,
       "('circles', 'SC')": 0.5110666666666667,
       "('circles', 'SpectACl')": 0.9538666666666668,
       "('circles', 'SpectACl(N)')": 0.9938666666666667,
       "('moons', 'DBSCAN')": 0.9826666666666666,
-      "('moons', 'RSC')": 0.5994666666666666,
+      "('moons', 'RSC')": 0.9936,
       "('moons', 'SC')": 0.9258666666666666,
       "('moons', 'SpectACl')": 0.9596,
       "('moons', 'SpectACl(N)')": 0.9990666666666665
     },
     "('ACC', 'std')": {
       "('blobs', 'DBSCAN')": 0.1751706469576326,
-      "('blobs', 'RSC')": 0.23949558103091032,
+      "('blobs', 'RSC')": 0.07552571306074067,
       "('blobs', 'SC')": 0.07677875863660324,
-      "('blobs', 'SpectACl')": 0.17882418429532643,
+      "('blobs', 'SpectACl')": 0.1765584574266803,
       "('blobs', 'SpectACl(N)')": 0.1104189999753464,
       "('circles', 'DBSCAN')": 0.0021807236311728027,
-      "('circles', 'RSC')": 0.009977753031397155,
+      "('circles', 'RSC')": 0.0034832934606968046,
       "('circles', 'SC')": 0.009505553932073349,
       "('circles', 'SpectACl')": 0.006521758454077685,
       "('circles', 'SpectACl(N)')": 0.0013662601021279183,
       "('moons', 'DBSCAN')": 0.00301846171271247,
-      "('moons', 'RSC')": 0.15551591558422567,
+      "('moons', 'RSC')": 0.012088562087086006,
       "('moons', 'SC')": 0.02934999526783984,
       "('moons', 'SpectACl')": 0.007754568545917571,
       "('moons', 'SpectACl(N)')": 0.000760116950066119
     },
     "('NMI', 'mean')": {
       "('blobs', 'DBSCAN')": 0.3986712167580764,
-      "('blobs', 'RSC')": 0.5372140129406834,
+      "('blobs', 'RSC')": 0.7416803834195335,
       "('blobs', 'SC')": 0.7304658858566386,
-      "('blobs', 'SpectACl')": 0.4666806716002297,
+      "('blobs', 'SpectACl')": 0.4641807861420689,
       "('blobs', 'SpectACl(N)')": 0.6948058513314861,
       "('circles', 'DBSCAN')": 0.00990313211203277,
-      "('circles', 'RSC')": 0.01855804671532236,
+      "('circles', 'RSC')": 8.064119838713603e-05,
       "('circles', 'SC')": 0.0005625590146115847,
       "('circles', 'SpectACl')": 0.7731694921014742,
       "('circles', 'SpectACl(N)')": 0.9473663882331025,
       "('moons', 'DBSCAN')": 0.9316889721128716,
-      "('moons', 'RSC')": 0.15309082564313284,
+      "('moons', 'RSC')": 0.9604416071415314,
       "('moons', 'SC')": 0.6616211244448122,
       "('moons', 'SpectACl')": 0.794537805128028,
       "('moons', 'SpectACl(N)')": 0.990640077638681
     },
     "('NMI', 'std')": {
       "('blobs', 'DBSCAN')": 0.36339606411113856,
-      "('blobs', 'RSC')": 0.34306068502675824,
+      "('blobs', 'RSC')": 0.19970462650489,
       "('blobs', 'SC')": 0.2007009692029566,
-      "('blobs', 'SpectACl')": 0.21457212023882527,
+      "('blobs', 'SpectACl')": 0.21074537218835412,
       "('blobs', 'SpectACl(N)')": 0.23375660471204396,
       "('circles', 'DBSCAN')": 0.0048396268841184985,
-      "('circles', 'RSC')": 0.021421904898948647,
+      "('circles', 'RSC')": 0.00011790410055246227,
       "('circles', 'SC')": 0.000849914407405295,
       "('circles', 'SpectACl')": 0.020021545640755423,
       "('circles', 'SpectACl(N)')": 0.009220064724522303,
       "('moons', 'DBSCAN')": 0.00741995050187618,
-      "('moons', 'RSC')": 0.231229561661122,
+      "('moons', 'RSC')": 0.06583336031766258,
       "('moons', 'SC')": 0.11891970846793597,
       "('moons', 'SpectACl')": 0.028906531313122184,
       "('moons', 'SpectACl(N)')": 0.007088970237022906
     },
     "('ARI', 'mean')": {
       "('blobs', 'DBSCAN')": 0.3263412969037086,
-      "('blobs', 'RSC')": 0.5028066420638554,
+      "('blobs', 'RSC')": 0.7702257649190488,
       "('blobs', 'SC')": 0.7568780783997895,
-      "('blobs', 'SpectACl')": 0.4177366115808221,
+      "('blobs', 'SpectACl')": 0.41397066395792326,
       "('blobs', 'SpectACl(N)')": 0.6925679133716549,
       "('circles', 'DBSCAN')": 0.00014733073498219936,
-      "('circles', 'RSC')": 0.0008542305206397088,
+      "('circles', 'RSC')": -0.0005549633209752178,
       "('circles', 'SC')": 0.00011287425109377704,
       "('circles', 'SpectACl')": 0.8239995301127777,
       "('circles', 'SpectACl(N)')": 0.975606838901672,
       "('moons', 'DBSCAN')": 0.9653947904647417,
-      "('moons', 'RSC')": 0.11685089628862592,
+      "('moons', 'RSC')": 0.9750148443836327,
       "('moons', 'SC')": 0.7280269553991701,
       "('moons', 'SpectACl')": 0.8450183999788046,
       "('moons', 'SpectACl(N)')": 0.9962695113718574
     },
     "('ARI', 'std')": {
       "('blobs', 'DBSCAN')": 0.29799287198057034,
-      "('blobs', 'RSC')": 0.3422071814464763,
+      "('blobs', 'RSC')": 0.1863862696338453,
       "('blobs', 'SC')": 0.1881197653613534,
-      "('blobs', 'SpectACl')": 0.2256674318552561,
+      "('blobs', 'SpectACl')": 0.21937723923279934,
       "('blobs', 'SpectACl(N)')": 0.241057472739977,
       "('circles', 'DBSCAN')": 0.00010848258014895856,
-      "('circles', 'RSC')": 0.0014563497183879017,
+      "('circles', 'RSC')": 0.0001632085523535312,
       "('circles', 'SC')": 0.0011778944792636239,
       "('circles', 'SpectACl')": 0.023855831402916708,
       "('circles', 'SpectACl(N)')": 0.005403585038397531,
       "('moons', 'DBSCAN')": 0.005416909629389971,
-      "('moons', 'RSC')": 0.2506717737688813,
+      "('moons', 'RSC')": 0.04698675810896948,
       "('moons', 'SC')": 0.10050053252487988,
       "('moons', 'SpectACl')": 0.0285497483474975,
       "('moons', 'SpectACl(N)')": 0.0030362570532373742
@@ -256,36 +256,36 @@
       "shape": "blobs",
       "algorithm": "RSC",
       "noise": 0.05,
-      "mean": 0.8266743352204156,
-      "std": 0.3638689365842117
+      "mean": 0.9926578795710335,
+      "std": 0.008784473396177809
     },
     {
       "shape": "blobs",
       "algorithm": "RSC",
       "noise": 0.1,
-      "mean": 0.6626868798811214,
-      "std": 0.3086436530821681
+      "mean": 0.9109543922891332,
+      "std": 0.07559335048008423
     },
     {
       "shape": "blobs",
       "algorithm": "RSC",
       "noise": 0.15,
-      "mean": 0.5419718543940837,
-      "std": 0.222894750424707
+      "mean": 0.7873547649386456,
+      "std": 0.10866715191639174
     },
     {
       "shape": "blobs",
       "algorithm": "RSC",
       "noise": 0.2,
-      "mean": 0.45828267233632436,
-      "std": 0.10034436130438236
+      "mean": 0.7270399692191661,
+      "std": 0.10620328449598118
     },
     {
       "shape": "blobs",
       "algorithm": "RSC",
       "noise": 0.25,
-      "mean": 0.2522688335625435,
-      "std": 0.08661149058868584
+      "mean": 0.6719152013807737,
+      "std": 0.11058322613357156
     },
     {
       "shape": "blobs",
@@ -333,43 +333,43 @@
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.0,
-      "mean": 0.9200684648763421,
-      "std": 0.0066301102227212935
+      "mean": 0.9099191188386125,
+      "std": 0.012584543700142939
     },
     {
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.05,
-      "mean": 0.9034418632778577,
-      "std": 0.021296165991337542
+      "mean": 0.8998562380647671,
+      "std": 0.01807999852930448
     },
     {
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.1,
-      "mean": 0.6846373644532406,
-      "std": 0.17732431876780064
+      "mean": 0.6832041289993198,
+      "std": 0.17511434287828145
     },
     {
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.15,
-      "mean": 0.5680070628028949,
-      "std": 0.14650417880457844
+      "mean": 0.567868650818353,
+      "std": 0.1463511588412557
     },
     {
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.2,
-      "mean": 0.49643130677363756,
-      "std": 0.09710708619814035
+      "mean": 0.4999263068530538,
+      "std": 0.10172451355770598
     },
     {
       "shape": "blobs",
       "algorithm": "SpectACl",
       "noise": 0.25,
-      "mean": 0.4367911042145544,
-      "std": 0.08426770466737696
+      "mean": 0.4362394341604035,
+      "std": 0.08480589883700664
     },
     {
       "shape": "blobs",
@@ -473,29 +473,29 @@
       "shape": "circles",
       "algorithm": "RSC",
       "noise": 0.1,
-      "mean": 0.39785087408616093,
-      "std": 0.06010346303943771
+      "mean": 0.5041041308082901,
+      "std": 0.003521797117963811
     },
     {
       "shape": "circles",
       "algorithm": "RSC",
       "noise": 0.15,
-      "mean": 0.4087388885269473,
-      "std": 0.09080015866523763
+      "mean": 0.5106101004524357,
+      "std": 0.0045134582907466175
     },
     {
       "shape": "circles",
       "algorithm": "RSC",
       "noise": 0.2,
-      "mean": 0.3927270909473574,
-      "std": 0.06479403419743039
+      "mean": 0.5097053122628331,
+      "std": 0.007320738662435599
     },
     {
       "shape": "circles",
       "algorithm": "RSC",
       "noise": 0.25,
-      "mean": 0.398067298354523,
-      "std": 0.07160320683863336
+      "mean": 0.5116070073437917,
+      "std": 0.009210695455179019
     },
     {
       "shape": "circles",
@@ -683,29 +683,29 @@
       "shape": "moons",
       "algorithm": "RSC",
       "noise": 0.1,
-      "mean": 0.49197971653704764,
-      "std": 0.2164425991138174
+      "mean": 0.9935956043774414,
+      "std": 0.01209837498645041
     },
     {
       "shape": "moons",
       "algorithm": "RSC",
       "noise": 0.15,
-      "mean": 0.560534954204237,
-      "std": 0.30581595523322974
+      "mean": 0.8720914007340074,
+      "std": 0.011337834134089723
     },
     {
       "shape": "moons",
       "algorithm": "RSC",
       "noise": 0.2,
-      "mean": 0.540114828690225,
-      "std": 0.2787609390464263
+      "mean": 0.8594548776010686,
+      "std": 0.019909731905741725
     },
     {
       "shape": "moons",
       "algorithm": "RSC",
       "noise": 0.25,
-      "mean": 0.47220916479067626,
-      "std": 0.22221054672849797
+      "mean": 0.8319659116455342,
+      "std": 0.02244182316510803
     },
     {
       "shape": "moons",
@@ -753,8 +753,8 @@
       "shape": "moons",
       "algorithm": "SpectACl",
       "noise": 0.0,
-      "mean": 0.49571884675758193,
-      "std": 0.0006031275954250154
+      "mean": 0.4954755903506068,
+      "std": 0.00025703993518722294
     },
     {
       "shape": "moons",
@@ -835,12 +835,12 @@
     }
   ],
   "trailing_norm_eigs": {
-    "lambda_1": 1.0000000000000009,
-    "lambda_31": 0.9287836835168384,
-    "lambda_50": 0.866628806276193,
+    "lambda_1": 1.0000000000000002,
+    "lambda_31": 0.9287836835168376,
+    "lambda_50": 0.8666288062761924,
     "range_last_20": [
-      0.866628806276193,
-      0.9287836835168384
+      0.8666288062761924,
+      0.9287836835168376
     ]
   },
   "dataset_stats": [
@@ -851,6 +851,7 @@
       "r": 2,
       "mu_mean": 0.0269,
       "mu_std": 0.0244,
+      "paper_mu": "0.11±0.08",
       "eps": 0.6646,
       "metadata": {
         "source": "https://archive.ics.uci.edu/static/public/372/htru2.zip",
@@ -866,12 +867,14 @@
       "r": 3,
       "mu_mean": 0.0181,
       "mu_std": 0.0182,
+      "paper_mu": "0.09±0.07",
       "eps": 1.773,
       "metadata": {
         "source": "https://raw.githubusercontent.com/igomezv/MACS_2021_ML_basics_neural_networks/main/data/Skyserver_SQL2_27_2018%206_51_39%20PM.csv",
         "version": "SDSS DR14 (10,000 samples)",
         "scale": "standard",
         "features_count": "16",
+        "features": "ra,dec,u,g,r,i,z,run,rerun,camcol,field,specobjid,redshift,plate,mjd,fiberid",
         "sha256": "3194c88b7be7d61983c36c50433428676f1e745b1c0f16904bfb554f2b013f66"
       }
     },
@@ -882,11 +885,12 @@
       "r": 10,
       "mu_mean": 0.0296,
       "mu_std": 0.0372,
+      "paper_mu": "0.05±0.06",
       "eps": 7.3359,
       "metadata": {
         "source": "OpenML mnist_784 (version 1)",
         "subset": "stratified 10000 from 60k train (seed=42)",
-        "scale": "pixels / 255.0 in [0, 1]"
+        "scale": "pixels / 255.0 in [0, 1] (float32)"
       }
     },
     {
@@ -896,11 +900,14 @@
       "r": 42,
       "mu_mean": 0.0318,
       "mu_std": 0.0368,
+      "paper_mu": "0.05±0.06",
       "eps": null,
       "metadata": {
         "source": "Stanford SNAP email-Eu-core",
         "edges_url": "https://snap.stanford.edu/data/email-Eu-core.txt.gz",
         "labels_url": "https://snap.stanford.edu/data/email-Eu-core-department-labels.txt.gz",
+        "weighting": "binary",
+        "self_loops": "False",
         "sha256_edges": "4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f",
         "sha256_labels": "e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669"
       }
@@ -915,12 +922,13 @@
       "NMI": 0.10839172693034604,
       "NMI_geom": 0.11752346973815764,
       "ARI": 0.04475248047742804,
+      "AMI": 0.10834179574481759,
       "Paper_NMI": 0.151,
       "Rel_Dev_Pct": -28.21739938387679,
-      "Silhouette": 0.18029175587231067,
-      "DBI": 2.9155091853336508,
+      "Silhouette": 0.1802917558723107,
+      "DBI": 2.9155091853336486,
       "AvgDensity": 852.3415927242507,
-      "Runtime_s": 10.918581809964962
+      "Runtime_s": 5.21035350000011
     },
     {
       "Dataset": "Pulsar",
@@ -930,12 +938,13 @@
       "NMI": 0.28613591576736497,
       "NMI_geom": 0.29044191960310667,
       "ARI": 0.4578700035442129,
+      "AMI": 0.2860819130944124,
       "Paper_NMI": 0.005,
       "Rel_Dev_Pct": 5622.7183153473,
-      "Silhouette": 0.5426570427541855,
-      "DBI": 1.6949860888103667,
-      "AvgDensity": 1.8944939588946266,
-      "Runtime_s": 26.741758572054096
+      "Silhouette": 0.5426570427541856,
+      "DBI": 1.6949860888103656,
+      "AvgDensity": 1.8944939588946268,
+      "Runtime_s": 4.396954299999834
     },
     {
       "Dataset": "Pulsar",
@@ -945,12 +954,13 @@
       "NMI": 0.3863400297710963,
       "NMI_geom": 0.38751515193387714,
       "ARI": 0.5892584845472019,
+      "AMI": 0.38628834254683986,
       "Paper_NMI": 0.025,
       "Rel_Dev_Pct": 1445.3601190843851,
-      "Silhouette": 0.6008590415319787,
-      "DBI": 1.0697837772121324,
+      "Silhouette": 0.6008590415319789,
+      "DBI": 1.069783777212132,
       "AvgDensity": 19.803052727012524,
-      "Runtime_s": 26.842250950052403
+      "Runtime_s": 14.820940600000085
     },
     {
       "Dataset": "Pulsar",
@@ -960,42 +970,45 @@
       "NMI": 0.14415928677356993,
       "NMI_geom": 0.14495884604863551,
       "ARI": 0.31591597045381664,
+      "AMI": 0.14366994924987392,
       "Paper_NMI": 0.001,
       "Rel_Dev_Pct": 14315.928677356993,
-      "Silhouette": 0.49184485336785216,
-      "DBI": 1.4801288676808169,
+      "Silhouette": 0.49184485336785294,
+      "DBI": 1.4801288676808175,
       "AvgDensity": 532.1167530739131,
-      "Runtime_s": 0.5690356269478798
+      "Runtime_s": 0.7065277000001515
     },
     {
       "Dataset": "Pulsar",
       "Algorithm": "RSC",
-      "ACC": 0.908257905911275,
-      "F1": 0.4759618199918018,
-      "NMI": 0.0001046147237158145,
-      "NMI_geom": 0.0007218308640916149,
-      "ARI": -0.0003009601223039281,
+      "ACC": 0.9331210191082803,
+      "F1": 0.8190332710531036,
+      "NMI": 0.38217503841791084,
+      "NMI_geom": 0.3832486702990113,
+      "ARI": 0.5861675504696778,
+      "AMI": 0.38212282957965316,
       "Paper_NMI": 0.026,
-      "Rel_Dev_Pct": -99.59763567801609,
-      "Silhouette": -0.1761772750728159,
-      "DBI": 1.417117510796065,
-      "AvgDensity": 11.99860296172115,
-      "Runtime_s": 12.750723694916815
+      "Rel_Dev_Pct": 1369.9039939150416,
+      "Silhouette": 0.6023097909337428,
+      "DBI": 1.0677554999577183,
+      "AvgDensity": 19.778062894321767,
+      "Runtime_s": 1.2324563000001945
     },
     {
       "Dataset": "Sloan",
       "Algorithm": "SpectACl",
-      "ACC": 0.4747,
-      "F1": 0.45898012209979394,
-      "NMI": 0.21979303994798574,
-      "NMI_geom": 0.21983793540401847,
-      "ARI": 0.09515231723600885,
+      "ACC": 0.4673,
+      "F1": 0.45216574182884584,
+      "NMI": 0.21704091024280323,
+      "NMI_geom": 0.2170667929945672,
+      "ARI": 0.0871563592116742,
+      "AMI": 0.2168733787982435,
       "Paper_NMI": 0.224,
-      "Rel_Dev_Pct": -1.8781071660777964,
-      "Silhouette": 0.034097679557491475,
-      "DBI": 2.540534614101316,
-      "AvgDensity": 638.0985726980757,
-      "Runtime_s": 12.562416992033832
+      "Rel_Dev_Pct": -3.106736498748562,
+      "Silhouette": 0.02858286350830027,
+      "DBI": 2.5641653692232804,
+      "AvgDensity": 645.7835790523973,
+      "Runtime_s": 1.8065103999997518
     },
     {
       "Dataset": "Sloan",
@@ -1005,12 +1018,13 @@
       "NMI": 0.12668683550330762,
       "NMI_geom": 0.12676315827269802,
       "ARI": 0.1776136231752282,
+      "AMI": 0.12649030718428603,
       "Paper_NMI": 0.071,
       "Rel_Dev_Pct": 78.43216268071497,
-      "Silhouette": 0.13508601007033094,
-      "DBI": 2.4423756247177995,
+      "Silhouette": 0.13508601007033164,
+      "DBI": 2.442375624717791,
       "AvgDensity": 2.9572133299509415,
-      "Runtime_s": 29.13759414094966
+      "Runtime_s": 2.3729041000001416
     },
     {
       "Dataset": "Sloan",
@@ -1020,12 +1034,13 @@
       "NMI": 0.22490685617876505,
       "NMI_geom": 0.22540648005581196,
       "ARI": 0.2260834241256698,
+      "AMI": 0.2247496429993624,
       "Paper_NMI": 0.098,
       "Rel_Dev_Pct": 129.496792019148,
-      "Silhouette": 0.16205842297483547,
-      "DBI": 2.094298714967635,
+      "Silhouette": 0.16205842297483644,
+      "DBI": 2.094298714967628,
       "AvgDensity": 29.945360484604237,
-      "Runtime_s": 4.328704816987738
+      "Runtime_s": 0.8170337000001382
     },
     {
       "Dataset": "Sloan",
@@ -1035,42 +1050,45 @@
       "NMI": 0.22302128356780945,
       "NMI_geom": 0.22882555149325723,
       "ARI": 0.2225417936938048,
+      "AMI": 0.22212983624194643,
       "Paper_NMI": 0.32,
       "Rel_Dev_Pct": -30.30584888505955,
-      "Silhouette": 0.09678283239135706,
-      "DBI": 1.714439600566175,
+      "Silhouette": 0.09678283239135832,
+      "DBI": 1.714439600566174,
       "AvgDensity": 692.3126083048792,
-      "Runtime_s": 1.0152028410229832
+      "Runtime_s": 0.4187249999999949
     },
     {
       "Dataset": "Sloan",
       "Algorithm": "RSC",
-      "ACC": 0.489,
-      "F1": 0.2254553349507997,
-      "NMI": 0.008594114328863615,
-      "NMI_geom": 0.015030650461228808,
-      "ARI": -0.004492545649306661,
+      "ACC": 0.597,
+      "F1": 0.5204668118947673,
+      "NMI": 0.22780504705612056,
+      "NMI_geom": 0.22831904045607873,
+      "ARI": 0.23037422334404567,
+      "AMI": 0.22764850891070446,
       "Paper_NMI": 0.027,
-      "Rel_Dev_Pct": -68.16994693013476,
-      "Silhouette": 0.02886820120987752,
-      "DBI": 1.2296878408086938,
-      "AvgDensity": 21.81388486488059,
-      "Runtime_s": 6.068641885998659
+      "Rel_Dev_Pct": 743.7223965041502,
+      "Silhouette": 0.16727601829928063,
+      "DBI": 2.0745278043865367,
+      "AvgDensity": 29.947040766450776,
+      "Runtime_s": 1.4456057000002147
     },
     {
       "Dataset": "MNIST (10k)",
       "Algorithm": "SpectACl",
-      "ACC": 0.3985,
-      "F1": 0.4043379777883068,
-      "NMI": 0.3668665582276051,
-      "NMI_geom": 0.3679695798178057,
-      "ARI": 0.15586211242964798,
+      "ACC": 0.4014,
+      "F1": 0.4078345901705117,
+      "NMI": 0.362866835370852,
+      "NMI_geom": 0.3640053186713228,
+      "ARI": 0.1549969889523939,
+      "AMI": 0.36165067251860306,
       "Paper_NMI": 0.339,
-      "Rel_Dev_Pct": 8.220223665960201,
-      "Silhouette": -0.03237863050261617,
-      "DBI": 4.487554366486752,
-      "AvgDensity": 2042.552231567482,
-      "Runtime_s": 14.910665826057084
+      "Rel_Dev_Pct": 7.040364416180528,
+      "Silhouette": -0.030401570845069642,
+      "DBI": 4.524796249022531,
+      "AvgDensity": 2020.7698440134923,
+      "Runtime_s": 9.749728600000253
     },
     {
       "Dataset": "MNIST (10k)",
@@ -1080,12 +1098,13 @@
       "NMI": 0.6800439385394362,
       "NMI_geom": 0.6804605466645107,
       "ARI": 0.504319280683368,
+      "AMI": 0.6794583783606839,
       "Paper_NMI": 0.756,
       "Rel_Dev_Pct": -10.04709807679415,
-      "Silhouette": 0.012322332225855256,
-      "DBI": 4.173560388183762,
+      "Silhouette": 0.012322332225855248,
+      "DBI": 4.17356038818376,
       "AvgDensity": 8.346311612326051,
-      "Runtime_s": 13.060040038079023
+      "Runtime_s": 5.2372754000002715
     },
     {
       "Dataset": "MNIST (10k)",
@@ -1095,12 +1114,13 @@
       "NMI": 0.7001981568436618,
       "NMI_geom": 0.7003380261021397,
       "ARI": 0.5550261878857717,
+      "AMI": 0.6996576569099875,
       "Paper_NMI": 0.753,
       "Rel_Dev_Pct": -7.012196966313171,
-      "Silhouette": 0.03997173855069526,
-      "DBI": 2.898087824573445,
+      "Silhouette": 0.03997173855069525,
+      "DBI": 2.8980878245734454,
       "AvgDensity": 92.21018282857798,
-      "Runtime_s": 24.85821850807406
+      "Runtime_s": 15.19581079999989
     },
     {
       "Dataset": "MNIST (10k)",
@@ -1110,57 +1130,61 @@
       "NMI": 0.005496516699482947,
       "NMI_geom": 0.013932941679427789,
       "ARI": 0.0003138147062315714,
+      "AMI": 0.0051195493340028654,
       "Paper_NMI": 0.005,
       "Rel_Dev_Pct": 9.93033398965894,
       "Silhouette": 0.10110781359013266,
-      "DBI": 4.622997417951325,
+      "DBI": 4.622997417951328,
       "AvgDensity": 302.42011834319527,
-      "Runtime_s": 2.4462037220364437
+      "Runtime_s": 3.7861284999999043
     },
     {
       "Dataset": "MNIST (10k)",
       "Algorithm": "RSC",
-      "ACC": 0.817,
-      "F1": 0.7813213520308705,
-      "NMI": 0.8008920366872067,
-      "NMI_geom": 0.8013496749390628,
-      "ARI": 0.7365349062804201,
+      "ACC": 0.6444,
+      "F1": 0.6392475038702229,
+      "NMI": 0.6825855676536541,
+      "NMI_geom": 0.6827401277891552,
+      "ARI": 0.5323619652090458,
+      "AMI": 0.6820125759724851,
       "Paper_NMI": 0.74,
-      "Rel_Dev_Pct": 8.228653606379279,
-      "Silhouette": 0.03942663322668838,
-      "DBI": 3.1894107752621217,
-      "AvgDensity": 86.56157921115131,
-      "Runtime_s": 7.740030247019604
+      "Rel_Dev_Pct": -7.758707073830529,
+      "Silhouette": 0.04109244338348979,
+      "DBI": 2.871104165259898,
+      "AvgDensity": 91.46377801573462,
+      "Runtime_s": 4.482042799999817
     },
     {
       "Dataset": "SNAP",
       "Algorithm": "SpectACl",
-      "ACC": 0.33134328358208953,
-      "F1": 0.27521197485815957,
-      "NMI": 0.4699386616586672,
-      "NMI_geom": 0.471090239919444,
-      "ARI": 0.09449771022582884,
+      "ACC": 0.31840796019900497,
+      "F1": 0.24609394537949722,
+      "NMI": 0.4538320719361431,
+      "NMI_geom": 0.45481906094323327,
+      "ARI": 0.104856521457479,
+      "AMI": 0.3479530456044724,
       "Paper_NMI": 0.232,
-      "Rel_Dev_Pct": 102.55976795632206,
+      "Rel_Dev_Pct": 95.61727238626857,
       "Silhouette": null,
       "DBI": null,
-      "AvgDensity": 275.21729474067934,
-      "Runtime_s": 0.61373766802717
+      "AvgDensity": 249.245833328268,
+      "Runtime_s": 0.1418736999999055
     },
     {
       "Dataset": "SNAP",
       "Algorithm": "SpectACl(N)",
-      "ACC": 0.43582089552238806,
-      "F1": 0.354557446548683,
-      "NMI": 0.572474815630283,
-      "NMI_geom": 0.5727665226894253,
-      "ARI": 0.2143895721393443,
+      "ACC": 0.4427860696517413,
+      "F1": 0.3291111554496165,
+      "NMI": 0.5684324331477748,
+      "NMI_geom": 0.5690091287105823,
+      "ARI": 0.2123968900774933,
+      "AMI": 0.48288360832934474,
       "Paper_NMI": 0.104,
-      "Rel_Dev_Pct": 450.4565534906568,
+      "Rel_Dev_Pct": 446.5696472574758,
       "Silhouette": null,
       "DBI": null,
-      "AvgDensity": 13.958681637298296,
-      "Runtime_s": 0.4794572410173714
+      "AvgDensity": 13.184403189450148,
+      "Runtime_s": 0.1873657999999523
     },
     {
       "Dataset": "SNAP",
@@ -1170,134 +1194,266 @@
       "NMI": 0.4303376695108187,
       "NMI_geom": 0.4522694349895855,
       "ARI": 0.04327697674200349,
+      "AMI": 0.33061325838439676,
       "Paper_NMI": 0.24,
       "Rel_Dev_Pct": 79.30736229617446,
       "Silhouette": null,
       "DBI": null,
       "AvgDensity": 148.34966344517306,
-      "Runtime_s": 1.6020294510526583
+      "Runtime_s": 0.35413889999972525
     }
   ],
   "discrepancy_diagnostics": [
     {
       "Dataset": "Pulsar",
-      "Scale": "standard",
-      "eig_which": "LA",
-      "NMI": 0.1084,
-      "NMI_geom": 0.1175,
-      "ACC": 0.6077,
-      "F1": 0.5169,
-      "ARI": 0.0448
+      "Scale": "none",
+      "eps_rule": "heuristic",
+      "eps": 10.8446,
+      "mu": "0.011±0.009",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.0885,
+      "SpectACl_LA": 0.0885,
+      "DBSCAN": 0.1044,
+      "SpectACl(N)": 0.0088,
+      "SC": 0.0254
+    },
+    {
+      "Dataset": "Pulsar",
+      "Scale": "none",
+      "eps_rule": "mu-matched",
+      "eps": 29.7183,
+      "mu": "0.111±0.075",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.1106,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.0008,
+      "SpectACl(N)": 0.0088,
+      "SC": 0.0254
     },
     {
       "Dataset": "Pulsar",
       "Scale": "standard",
-      "eig_which": "LM",
-      "NMI": 0.1084,
-      "NMI_geom": 0.1175,
-      "ACC": 0.6077,
-      "F1": 0.5169,
-      "ARI": 0.0448
+      "eps_rule": "heuristic",
+      "eps": 0.6646,
+      "mu": "0.027±0.024",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.1084,
+      "SpectACl_LA": 0.1084,
+      "DBSCAN": 0.1442,
+      "SpectACl(N)": 0.2861,
+      "SC": 0.3863
+    },
+    {
+      "Dataset": "Pulsar",
+      "Scale": "standard",
+      "eps_rule": "mu-matched",
+      "eps": 1.0956,
+      "mu": "0.113±0.089",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.1146,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.0106,
+      "SpectACl(N)": 0.2861,
+      "SC": 0.3863
     },
     {
       "Dataset": "Pulsar",
       "Scale": "minmax",
-      "eig_which": "LA",
-      "NMI": 0.1167,
-      "NMI_geom": 0.1265,
-      "ACC": 0.6247,
-      "F1": 0.5294,
-      "ARI": 0.0578
+      "eps_rule": "heuristic",
+      "eps": 0.0816,
+      "mu": "0.032±0.029",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.1146,
+      "SpectACl_LA": 0.1167,
+      "DBSCAN": 0.1496,
+      "SpectACl(N)": 0.172,
+      "SC": 0.3484
     },
     {
       "Dataset": "Pulsar",
       "Scale": "minmax",
-      "eig_which": "LM",
-      "NMI": 0.1146,
-      "NMI_geom": 0.1242,
-      "ACC": 0.6189,
-      "F1": 0.5253,
-      "ARI": 0.0533
+      "eps_rule": "mu-matched",
+      "eps": 0.1265,
+      "mu": "0.113±0.090",
+      "paper_mu": "0.11±0.08",
+      "SpectACl_LM": 0.1207,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.0219,
+      "SpectACl(N)": 0.172,
+      "SC": 0.3484
+    },
+    {
+      "Dataset": "Sloan",
+      "Scale": "none",
+      "eps_rule": "heuristic",
+      "eps": 939999998622287.4,
+      "mu": "0.007±0.005",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.0414,
+      "SpectACl_LA": 0.0414,
+      "DBSCAN": 0.1321,
+      "SpectACl(N)": 0.0156,
+      "SC": 0.0056
+    },
+    {
+      "Dataset": "Sloan",
+      "Scale": "none",
+      "eps_rule": "mu-matched",
+      "eps": 1.809000237299316e+16,
+      "mu": "0.088±0.073",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.1214,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.2252,
+      "SpectACl(N)": 0.0156,
+      "SC": 0.0056
     },
     {
       "Dataset": "Sloan",
       "Scale": "standard",
-      "eig_which": "LA",
-      "NMI": 0.2198,
-      "NMI_geom": 0.2198,
-      "ACC": 0.4747,
-      "F1": 0.459,
-      "ARI": 0.0952
+      "eps_rule": "heuristic",
+      "eps": 1.773,
+      "mu": "0.018±0.018",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.217,
+      "SpectACl_LA": 0.2198,
+      "DBSCAN": 0.223,
+      "SpectACl(N)": 0.1267,
+      "SC": 0.2249
     },
     {
       "Dataset": "Sloan",
       "Scale": "standard",
-      "eig_which": "LM",
-      "NMI": 0.217,
-      "NMI_geom": 0.2171,
-      "ACC": 0.4673,
-      "F1": 0.4522,
-      "ARI": 0.0872
+      "eps_rule": "mu-matched",
+      "eps": 2.9152,
+      "mu": "0.087±0.072",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.2364,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.0029,
+      "SpectACl(N)": 0.1267,
+      "SC": 0.2249
     },
     {
       "Dataset": "Sloan",
       "Scale": "minmax",
-      "eig_which": "LA",
-      "NMI": 0.1909,
-      "NMI_geom": 0.1909,
-      "ACC": 0.451,
-      "F1": 0.41,
-      "ARI": 0.0575
+      "eps_rule": "heuristic",
+      "eps": 0.2857,
+      "mu": "0.014±0.013",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.1789,
+      "SpectACl_LA": 0.1909,
+      "DBSCAN": 0.22,
+      "SpectACl(N)": 0.1835,
+      "SC": 0.011
     },
     {
       "Dataset": "Sloan",
       "Scale": "minmax",
-      "eig_which": "LM",
-      "NMI": 0.1789,
-      "NMI_geom": 0.179,
-      "ACC": 0.4652,
-      "F1": 0.3936,
-      "ARI": 0.0466
+      "eps_rule": "mu-matched",
+      "eps": 0.5614,
+      "mu": "0.088±0.064",
+      "paper_mu": "0.09±0.07",
+      "SpectACl_LM": 0.2101,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.0095,
+      "SpectACl(N)": 0.1835,
+      "SC": 0.011
     },
     {
-      "Dataset": "SNAP",
-      "Scale": "unnorm",
-      "eig_which": "LA",
-      "NMI": 0.4699,
-      "NMI_geom": 0.4711,
-      "ACC": 0.3313,
-      "F1": 0.2752,
-      "ARI": 0.0945
+      "Dataset": "Pulsar",
+      "Scale": "paper",
+      "eps_rule": "Table 2",
+      "eps": null,
+      "mu": null,
+      "paper_mu": null,
+      "SpectACl_LM": 0.151,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.001,
+      "SpectACl(N)": 0.005,
+      "SC": 0.025
     },
     {
-      "Dataset": "SNAP",
-      "Scale": "unnorm",
-      "eig_which": "LM",
-      "NMI": 0.4538,
-      "NMI_geom": 0.4548,
-      "ACC": 0.3184,
-      "F1": 0.2461,
-      "ARI": 0.1049
-    },
-    {
-      "Dataset": "SNAP",
-      "Scale": "norm",
-      "eig_which": "LA",
-      "NMI": 0.5725,
-      "NMI_geom": 0.5728,
-      "ACC": 0.4358,
-      "F1": 0.3546,
-      "ARI": 0.2144
-    },
-    {
-      "Dataset": "SNAP",
-      "Scale": "norm",
-      "eig_which": "LM",
-      "NMI": 0.5684,
-      "NMI_geom": 0.569,
-      "ACC": 0.4428,
-      "F1": 0.3291,
-      "ARI": 0.2124
+      "Dataset": "Sloan",
+      "Scale": "paper",
+      "eps_rule": "Table 2",
+      "eps": null,
+      "mu": null,
+      "paper_mu": null,
+      "SpectACl_LM": 0.224,
+      "SpectACl_LA": null,
+      "DBSCAN": 0.32,
+      "SpectACl(N)": 0.071,
+      "SC": 0.098
     }
-  ]
+  ],
+  "snap_variants": [
+    {
+      "W": "max(A,A^T)",
+      "self_loops": 0,
+      "mu (weighted)": "0.0318±0.0368",
+      "SpectACl NMI": 0.4538,
+      "SpectACl AMI": 0.348,
+      "SpectACl(N) NMI": 0.5684,
+      "SpectACl(N) AMI": 0.4829,
+      "SC NMI": 0.4303,
+      "SC AMI": 0.3306
+    },
+    {
+      "W": "max(A,A^T)",
+      "self_loops": 1,
+      "mu (weighted)": "0.0324±0.0369",
+      "SpectACl NMI": 0.444,
+      "SpectACl AMI": 0.3392,
+      "SpectACl(N) NMI": 0.5118,
+      "SpectACl(N) AMI": 0.4427,
+      "SC NMI": 0.4303,
+      "SC AMI": 0.3306
+    },
+    {
+      "W": "A+A^T",
+      "self_loops": 0,
+      "mu (weighted)": "0.0494±0.0595",
+      "SpectACl NMI": 0.4272,
+      "SpectACl AMI": 0.3179,
+      "SpectACl(N) NMI": 0.5666,
+      "SpectACl(N) AMI": 0.4761,
+      "SC NMI": 0.4664,
+      "SC AMI": 0.3712
+    },
+    {
+      "W": "A+A^T",
+      "self_loops": 1,
+      "mu (weighted)": "0.0506±0.0598",
+      "SpectACl NMI": 0.4505,
+      "SpectACl AMI": 0.3407,
+      "SpectACl(N) NMI": 0.4886,
+      "SpectACl(N) AMI": 0.4172,
+      "SC NMI": 0.4664,
+      "SC AMI": 0.3712
+    },
+    {
+      "W": "random 42-cluster partition (20 draws)",
+      "self_loops": null,
+      "mu (weighted)": null,
+      "SpectACl NMI": 0.2011,
+      "SpectACl AMI": 0.0,
+      "SpectACl(N) NMI": null,
+      "SpectACl(N) AMI": null,
+      "SC NMI": null,
+      "SC AMI": null
+    },
+    {
+      "W": "paper (Table 2)",
+      "self_loops": null,
+      "mu (weighted)": "0.05±0.06",
+      "SpectACl NMI": 0.232,
+      "SpectACl AMI": null,
+      "SpectACl(N) NMI": 0.104,
+      "SpectACl(N) AMI": null,
+      "SC NMI": 0.24,
+      "SC AMI": null
+    }
+  ],
+  "mnist_n": 10000
 }

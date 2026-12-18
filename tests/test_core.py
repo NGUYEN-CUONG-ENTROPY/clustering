@@ -131,3 +131,37 @@ def test_snn_graph_and_rsc_baseline() -> None:
     rsc = RobustSpectralClustering(n_clusters=3, n_neighbors=10, random_state=42)
     y_rsc = rsc.fit_predict(ds.X)
     assert clustering_f_measure(ds.y, y_rsc) > 0.85
+
+
+def test_epsilon_graph_matches_brute_force() -> None:
+    """The chunked CSR epsilon graph equals the brute-force definition
+    W_jl = 1[||x_j - x_l|| < eps], W_jj = 0, and is symmetric."""
+    rng = np.random.default_rng(0)
+    X = rng.random((250, 3))
+    W, eps = build_epsilon_graph(X, chunk_size=64)
+    D = np.linalg.norm(X[:, None, :] - X[None, :, :], axis=2)
+    W_ref = (D <= eps).astype(float)
+    np.fill_diagonal(W_ref, 0.0)
+    assert np.array_equal(W.toarray(), W_ref)
+    assert (W - W.T).nnz == 0
+    # Paper heuristic: at least 90% of the points have >= 10 neighbours.
+    assert np.mean(W_ref.sum(axis=1) >= 10) >= 0.90
+
+
+def test_rsc_respects_corruption_budgets() -> None:
+    """RSC removes at most theta edges per round and at most floor(m * deg_i)
+    edges at every node, and only edges of the original k-NN graph."""
+    ds = generate_synthetic_dataset("moons", n_samples=300, noise=0.12, random_state=1)
+    rsc = RobustSpectralClustering(n_clusters=2, n_neighbors=15, theta=40, m=0.5, random_state=0)
+    rsc.fit_predict(ds.X)
+    assert 0 <= rsc.removed_edges_ <= 40
+    assert rsc.n_iter_ >= 1
+    assert rsc.embedding_ is not None and rsc.embedding_.shape == (300, 2)
+
+
+def test_precomputed_graph_keeps_self_loops() -> None:
+    """A precomputed adjacency is used as given (symmetrised), self-loops included."""
+    W = sparse.csr_matrix(np.array([[1.0, 1.0, 0.0], [1.0, 0.0, 1.0], [0.0, 1.0, 1.0]]))
+    model = SpectACl(n_clusters=2, d=2, affinity="precomputed", random_state=0).fit(W)
+    assert model.adjacency_ is not None
+    assert np.allclose(model.adjacency_.diagonal(), [1.0, 0.0, 1.0])

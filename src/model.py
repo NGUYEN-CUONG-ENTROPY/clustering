@@ -1,8 +1,14 @@
-"""Core from-scratch implementation of SpectACl and spectral baselines.
+"""Core from-scratch implementation of SpectACl and the RSC baseline.
 
 Implements SpectACl (Spectral Averagely-dense Clustering) and its normalized
-variant SpectACl(N) from scratch based on Hess et al. (AAAI 2019), along with
-graph construction utilities and a clean Robust Spectral Clustering baseline.
+variant SpectACl(N) from scratch, following Hess et al. (AAAI 2019), together
+with the graph-construction utilities they need and a re-implementation of the
+Robust Spectral Clustering (RSC) baseline of Bojchevski et al. (KDD 2017).
+
+Only numpy, scipy and scikit-learn are used. scikit-learn provides the exact
+nearest-neighbour search and the final k-means step (Lloyd), exactly as in the
+paper's pipeline; the graph construction, the truncated eigendecomposition,
+the projected embedding and the RSC alternating optimisation are written here.
 
 Owner: Nguyễn Tiến Cường (MSSV: 24127337)
 """
@@ -22,6 +28,12 @@ from sklearn.neighbors import NearestNeighbors
 
 ArrayLike = Union[np.ndarray, sparse.spmatrix]
 
+# Above this many stored entries (~240 MB in CSR) the epsilon graph is not
+# symmetrised with W.maximum(W.T), which would need two extra copies of the
+# matrix. A radius graph is symmetric by definition; only float32 round-off for
+# pairs at distance exactly eps can make W_jl differ from W_lj.
+_SYMMETRIZE_MAX_NNZ = 20_000_000
+
 
 def estimate_epsilon(
     X: np.ndarray,
@@ -29,37 +41,90 @@ def estimate_epsilon(
     quantile: float = 0.90,
     metric: str = "euclidean",
 ) -> float:
-    """Estimate neighborhood radius epsilon using the paper's heuristic.
+    """Estimate the neighbourhood radius epsilon with the paper's heuristic.
 
-    Selects the smallest radius epsilon such that at least ``quantile``
-    (default 90%) of points have at least ``min_neighbors`` (default 10)
-    neighbors (Section 4.1 of Hess et al., AAAI 2019).
+    Section 4.1 of Hess et al. (AAAI 2019): epsilon is "the smallest radius such
+    that 90% of the points have at least ten neighbours". For every point we take
+    the distance to its ``min_neighbors``-th nearest neighbour (the point itself
+    excluded); epsilon is the ``quantile`` of these distances.
 
     Parameters
     ----------
     X : np.ndarray of shape (m, n)
         Input feature matrix.
     min_neighbors : int, default=10
-        Minimum number of neighbors required for the quantile fraction of points.
+        Number of neighbours that ``quantile`` of the points must reach.
     quantile : float, default=0.90
-        Fraction of data points that must have at least ``min_neighbors`` neighbors.
+        Fraction of points that must have at least ``min_neighbors`` neighbours.
     metric : str, default="euclidean"
         Distance metric passed to NearestNeighbors.
 
     Returns
     -------
     float
-        Estimated neighborhood radius epsilon.
+        Estimated radius epsilon. A margin of 1e-12 is added so that the strict
+        inequality ``||x_j - x_l|| < eps`` of the paper still contains the
+        ``min_neighbors``-th neighbour.
     """
-    m = X.shape[0]
+    X_arr = np.asarray(X)
+    m = X_arr.shape[0]
     k_query = min(min_neighbors + 1, m)
     nn = NearestNeighbors(n_neighbors=k_query, metric=metric, n_jobs=-1)
-    nn.fit(X)
-    distances, _ = nn.kneighbors(X)
+    nn.fit(X_arr)
+    distances, _ = nn.kneighbors(X_arr)
     kth_distances = distances[:, k_query - 1]
     eps = float(np.quantile(kth_distances, quantile))
-    # Tiny margin ensures strict `< eps` matches `<= kth_distance` numerically
     return eps + 1e-12
+
+
+def epsilon_for_target_density(
+    X: np.ndarray,
+    target_mu: float,
+    n_probe: int = 2000,
+    n_steps: int = 30,
+    random_state: int = 42,
+) -> float:
+    """Find the radius whose epsilon graph has a given relative average degree.
+
+    Diagnostic helper (not part of the paper): Table 1 of the paper reports
+    mu = mean_j |N_eps(j)| / m. Bisection on a random probe of ``n_probe`` points
+    returns the radius whose graph reproduces a reported ``target_mu``, so we can
+    test whether the authors' graphs were denser than their stated heuristic.
+
+    Parameters
+    ----------
+    X : np.ndarray of shape (m, n)
+        Input feature matrix.
+    target_mu : float
+        Target relative average number of neighbours, in (0, 1).
+    n_probe : int, default=2000
+        Number of probe points used to estimate mu at each bisection step.
+    n_steps : int, default=30
+        Number of bisection steps.
+    random_state : int, default=42
+        Seed for choosing the probe points.
+
+    Returns
+    -------
+    float
+        Radius epsilon whose estimated mu is closest to ``target_mu``.
+    """
+    X_arr = np.asarray(X, dtype=np.float64)
+    m = X_arr.shape[0]
+    rng = np.random.default_rng(random_state)
+    probe = X_arr[rng.choice(m, size=min(n_probe, m), replace=False)]
+    nn = NearestNeighbors(n_jobs=-1).fit(X_arr)
+    lo = 0.0
+    hi = float(np.linalg.norm(X_arr.max(axis=0) - X_arr.min(axis=0))) + 1e-9
+    for _ in range(n_steps):
+        mid = 0.5 * (lo + hi)
+        neigh = nn.radius_neighbors(probe, radius=mid, return_distance=False)
+        mu = (np.fromiter((len(a) for a in neigh), dtype=np.float64) - 1.0).mean() / m
+        if mu < target_mu:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
 
 
 def build_epsilon_graph(
@@ -70,35 +135,36 @@ def build_epsilon_graph(
     metric: str = "euclidean",
     chunk_size: int = 2000,
 ) -> Tuple[sparse.csr_matrix, float]:
-    """Construct an unweighted symmetric epsilon-neighborhood adjacency matrix.
+    """Construct the unweighted epsilon-neighbourhood adjacency matrix.
 
-    For every pair of distinct points (j, l), sets W_jl = 1 if ||x_j - x_l|| < eps
-    and W_jj = 0 (Section 2.3 of Hess et al., AAAI 2019). Uses chunked queries
-    to keep peak memory low on medium/high-dimensional datasets.
+    Sets W_jl = 1 if ||x_j - x_l|| < eps and W_jj = 0 (Section 2.3 of Hess et al.,
+    AAAI 2019). The CSR arrays are assembled directly from chunked radius queries
+    (no COO intermediate), so the full 60,000-image MNIST graph of Table 1 fits
+    in memory on a laptop.
 
     Parameters
     ----------
     X : np.ndarray of shape (m, n)
         Input feature matrix.
     eps : float or None, default=None
-        Neighborhood radius. If None, estimated via ``estimate_epsilon``.
+        Neighbourhood radius. If None, estimated with ``estimate_epsilon``.
     min_neighbors : int, default=10
-        Neighbor count used when ``eps`` is None.
+        Neighbour count used when ``eps`` is None.
     quantile : float, default=0.90
         Quantile used when ``eps`` is None.
     metric : str, default="euclidean"
-        Distance metric for neighborhood search.
+        Distance metric for the neighbourhood search.
     chunk_size : int, default=2000
-        Batch size for chunked radius queries.
+        Number of query points per radius query.
 
     Returns
     -------
     W : scipy.sparse.csr_matrix of shape (m, m)
         Symmetric binary adjacency matrix with zero diagonal.
     eps_used : float
-        Actual neighborhood radius used.
+        Radius actually used.
     """
-    X_arr = np.asarray(X, dtype=np.float32)
+    X_arr = np.ascontiguousarray(X, dtype=np.float32)
     m = X_arr.shape[0]
     eps_used = (
         estimate_epsilon(X_arr, min_neighbors=min_neighbors, quantile=quantile, metric=metric)
@@ -109,31 +175,34 @@ def build_epsilon_graph(
     nn = NearestNeighbors(radius=eps_used, metric=metric, n_jobs=-1)
     nn.fit(X_arr)
 
-    rows = []
-    cols = []
+    counts = np.zeros(m, dtype=np.int64)
+    col_chunks = []
     for start in range(0, m, chunk_size):
         end = min(start + chunk_size, m)
-        neigh_ind = nn.radius_neighbors(X_arr[start:end], radius=eps_used, return_distance=False)
-        for local_i, nbrs in enumerate(neigh_ind):
-            global_i = start + local_i
-            if len(nbrs) > 0:
-                mask = nbrs != global_i
-                valid_nbrs = nbrs[mask]
-                if len(valid_nbrs) > 0:
-                    rows.append(np.full(len(valid_nbrs), global_i, dtype=np.int32))
-                    cols.append(valid_nbrs.astype(np.int32))
+        neigh = nn.radius_neighbors(
+            X_arr[start:end], radius=eps_used, return_distance=False, sort_results=False
+        )
+        lengths = np.fromiter((len(a) for a in neigh), dtype=np.int64, count=end - start)
+        if lengths.sum() == 0:
+            continue
+        cols = np.concatenate(neigh).astype(np.int32, copy=False)
+        rows = np.repeat(np.arange(start, end, dtype=np.int32), lengths)
+        keep = cols != rows  # drop self loops (W_jj = 0)
+        cols = cols[keep]
+        counts[start:end] = np.bincount(rows[keep] - start, minlength=end - start)
+        col_chunks.append(cols)
+        del neigh, rows, keep
 
-    if rows:
-        row_idx = np.concatenate(rows)
-        col_idx = np.concatenate(cols)
-        data = np.ones(len(row_idx), dtype=np.float64)
-        W = sparse.csr_matrix((data, (row_idx, col_idx)), shape=(m, m), dtype=np.float64)
+    indptr = np.zeros(m + 1, dtype=np.int64)
+    np.cumsum(counts, out=indptr[1:])
+    indices = np.concatenate(col_chunks) if col_chunks else np.zeros(0, dtype=np.int32)
+    del col_chunks
+    data = np.ones(indices.shape[0], dtype=np.float64)
+    W = sparse.csr_matrix((data, indices, indptr), shape=(m, m))
+    W.sort_indices()
+
+    if W.nnz <= _SYMMETRIZE_MAX_NNZ:
         W = W.maximum(W.T).tocsr()
-        W.setdiag(0.0)
-        W.eliminate_zeros()
-    else:
-        W = sparse.csr_matrix((m, m), dtype=np.float64)
-
     return W, eps_used
 
 
@@ -143,23 +212,22 @@ def build_knn_graph(
     metric: str = "euclidean",
     symmetrize: Literal["average", "union", "mutual"] = "average",
 ) -> sparse.csr_matrix:
-    """Construct a symmetrized k-nearest neighbor adjacency matrix.
+    """Construct a symmetrised k-nearest-neighbour adjacency matrix.
 
     By default follows Section 2.3 of Hess et al. (AAAI 2019):
-    ``W = 0.5 * (A + A.T)`` where ``A`` is the directed k-NN adjacency matrix.
+    ``W = 0.5 * (A + A^T)`` where ``A`` is the directed k-NN adjacency matrix.
 
     Parameters
     ----------
     X : np.ndarray of shape (m, n)
         Input feature matrix.
     n_neighbors : int, default=10
-        Number of nearest neighbors per point (excluding self).
+        Number of nearest neighbours per point (the point itself excluded).
     metric : str, default="euclidean"
-        Distance metric for k-NN search.
+        Distance metric for the k-NN search.
     symmetrize : {"average", "union", "mutual"}, default="average"
-        Symmetrization mode for the directed k-NN matrix A:
         - "average": 0.5 * (A + A^T) (paper formula, Section 2.3)
-        - "union": max(A, A^T) (binary undirected k-NN)
+        - "union": max(A, A^T) (binary, used by RSC)
         - "mutual": min(A, A^T) (mutual k-NN)
 
     Returns
@@ -174,14 +242,13 @@ def build_knn_graph(
     nn.fit(X_arr)
     _, indices = nn.kneighbors(X_arr)
 
-    # Exclude self (column 0 may be self, filter explicitly for safety)
+    # Remove the point itself; with duplicated points the query point is not
+    # always in column 0, so drop it wherever it appears and keep k neighbours.
+    is_self = indices == np.arange(m)[:, None]
+    no_self = ~is_self.any(axis=1)
+    is_self[no_self, -1] = True  # self not returned: drop the farthest instead
+    col_idx = indices[~is_self].reshape(m, k_eff).ravel().astype(np.int32)
     row_idx = np.repeat(np.arange(m, dtype=np.int32), k_eff)
-    col_list = []
-    for i in range(m):
-        nbrs = indices[i]
-        nbrs = nbrs[nbrs != i][:k_eff]
-        col_list.append(nbrs.astype(np.int32))
-    col_idx = np.concatenate(col_list)
 
     data = np.ones(len(row_idx), dtype=np.float64)
     A = sparse.csr_matrix((data, (row_idx, col_idx)), shape=(m, m), dtype=np.float64)
@@ -202,23 +269,23 @@ def build_knn_graph(
 
 
 def normalize_adjacency(W: sparse.spmatrix, alpha: float = 0.5) -> sparse.csr_matrix:
-    """Apply symmetric fractional degree normalization D^{-alpha} W D^{-alpha}.
+    """Apply symmetric fractional degree normalisation D^{-alpha} W D^{-alpha}.
 
-    When ``alpha = 0.5``, yields the standard symmetric normalization
-    ``W_tilde = diag(W 1)^{-1/2} W diag(W 1)^{-1/2}`` used in SpectACl(N).
-    Isolated nodes (degree 0) are safely mapped to 0 without NaN/Inf.
+    ``alpha = 0.5`` gives the symmetric normalisation
+    ``diag(W 1)^{-1/2} W diag(W 1)^{-1/2}`` used by SpectACl(N). Isolated nodes
+    (degree 0) are mapped to 0 instead of producing NaN/Inf.
 
     Parameters
     ----------
     W : scipy.sparse.spmatrix of shape (m, m)
         Symmetric nonnegative adjacency matrix.
     alpha : float, default=0.5
-        Degree normalization exponent in [0, 0.5]. ``alpha = 0`` returns W unchanged.
+        Degree exponent in [0, 0.5]. ``alpha = 0`` returns W unchanged.
 
     Returns
     -------
     W_norm : scipy.sparse.csr_matrix of shape (m, m)
-        Degree-normalized symmetric adjacency matrix.
+        Degree-normalised symmetric adjacency matrix.
     """
     W_csr = sparse.csr_matrix(W, dtype=np.float64)
     if alpha == 0.0:
@@ -231,25 +298,24 @@ def normalize_adjacency(W: sparse.spmatrix, alpha: float = 0.5) -> sparse.csr_ma
 
     D_inv = sparse.diags(inv_deg, format="csr")
     W_norm = (D_inv @ W_csr @ D_inv).tocsr()
-    # Enforce exact numerical symmetry
-    W_norm = 0.5 * (W_norm + W_norm.T)
+    W_norm = 0.5 * (W_norm + W_norm.T)  # remove round-off asymmetry
     return W_norm.tocsr()
 
 
 def rayleigh_quotient(u: np.ndarray, W: ArrayLike) -> float:
-    """Compute the Rayleigh quotient (average density) delta(u, W) = (u^T W u) / ||u||^2.
+    """Compute the Rayleigh quotient (average density) delta(u, W) = u^T W u / ||u||^2.
 
     Parameters
     ----------
     u : np.ndarray of shape (m,)
-        Indicator or fuzzy cluster membership vector.
+        Indicator or fuzzy cluster-membership vector.
     W : np.ndarray or scipy.sparse.spmatrix of shape (m, m)
         Symmetric adjacency matrix.
 
     Returns
     -------
     float
-        Rayleigh quotient value delta(u, W). Returns 0.0 if ||u|| == 0.
+        delta(u, W); 0.0 when ||u|| = 0.
     """
     u_vec = np.asarray(u, dtype=np.float64).ravel()
     norm_sq = float(np.dot(u_vec, u_vec))
@@ -260,10 +326,9 @@ def rayleigh_quotient(u: np.ndarray, W: ArrayLike) -> float:
 
 
 def compute_average_density(labels: np.ndarray, W: ArrayLike) -> float:
-    """Evaluate the SpectACl average cluster density objective (Eq. 6).
+    """Evaluate the SpectACl objective (Eq. 6): the sum of average cluster densities.
 
-    Computes sum_{s=1}^r delta(Y_{.,s}, W) = sum_s (Y_{.,s}^T W Y_{.,s}) / |Y_{.,s}|
-    ignoring noise labels (< 0) if present.
+    Computes sum_s Y_{.s}^T W Y_{.s} / |Y_{.s}|, ignoring noise labels (< 0).
 
     Parameters
     ----------
@@ -275,7 +340,7 @@ def compute_average_density(labels: np.ndarray, W: ArrayLike) -> float:
     Returns
     -------
     float
-        Sum of within-cluster average degrees across all valid clusters.
+        Sum over clusters of the average within-cluster degree.
     """
     labels_arr = np.asarray(labels)
     total_density = 0.0
@@ -290,80 +355,68 @@ def compute_average_density(labels: np.ndarray, W: ArrayLike) -> float:
 def _truncated_eigendecomposition(
     W: sparse.csr_matrix,
     d: int,
-    which: Literal["LA", "LM"] = "LA",
+    which: Literal["LA", "LM"] = "LM",
     random_state: int = 42,
     tol: float = 1e-6,
     maxiter: Optional[int] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Compute deterministic rank-d truncated eigendecomposition of symmetric W.
+    """Compute a reproducible rank-d truncated eigendecomposition of symmetric W.
 
-    Uses ARPACK (``scipy.sparse.linalg.eigsh``) with a seeded initial vector
-    ``v0`` for reproducibility, falling back to dense ``scipy.linalg.eigh``
-    when ``m <= d + 2`` or if ARPACK fails to converge.
+    Uses ARPACK (``scipy.sparse.linalg.eigsh``) with a seeded start vector, and a
+    dense ``scipy.linalg.eigh`` for tiny matrices or if ARPACK fails.
 
     Parameters
     ----------
     W : scipy.sparse.csr_matrix of shape (m, m)
-        Symmetric adjacency matrix.
+        Symmetric matrix.
     d : int
-        Number of eigenpairs to compute.
-    which : {"LA", "LM"}, default="LA"
-        "LA" selects the d largest algebraic eigenvalues (Section 3.1);
-        "LM" selects the d largest magnitude eigenvalues (Section 2).
+        Number of eigenpairs.
+    which : {"LM", "LA"}, default="LM"
+        "LM": the d eigenvalues of largest absolute value, the paper's definition
+        of the truncated eigendecomposition (Section 2, |lambda_1| >= ... >= |lambda_d|).
+        "LA": the d largest algebraic eigenvalues (used in the ablations).
     random_state : int, default=42
-        Random seed for deterministic ARPACK starting vector.
+        Seed of the ARPACK start vector.
     tol : float, default=1e-6
-        Convergence tolerance for eigsh.
+        ARPACK convergence tolerance.
     maxiter : int or None, default=None
-        Maximum ARPACK iterations.
+        Maximum number of ARPACK iterations.
 
     Returns
     -------
-    eigenvalues : np.ndarray of shape (k_eff,)
-        Selected eigenvalues sorted descending by value ("LA") or |value| ("LM").
-    eigenvectors : np.ndarray of shape (m, k_eff)
-        Corresponding unit-norm eigenvectors as columns.
+    eigenvalues : np.ndarray of shape (k,)
+        Eigenvalues sorted by decreasing |value| ("LM") or value ("LA").
+    eigenvectors : np.ndarray of shape (m, k)
+        Corresponding unit-norm eigenvectors (columns).
     """
     m = W.shape[0]
     k_eff = min(d, m)
     rng = np.random.default_rng(random_state)
 
-    if m <= k_eff + 2 or m <= 100:
+    def _dense() -> Tuple[np.ndarray, np.ndarray]:
         W_dense = W.toarray() if sparse.issparse(W) else np.asarray(W, dtype=np.float64)
-        W_dense = 0.5 * (W_dense + W_dense.T)
-        vals, vecs = eigh(W_dense)
+        return eigh(0.5 * (W_dense + W_dense.T))
+
+    if m <= k_eff + 2 or m <= 100:
+        vals, vecs = _dense()
     else:
         v0 = rng.standard_normal(m)
         try:
             vals, vecs = eigsh(
-                W,
-                k=k_eff,
-                which=which,
-                v0=v0,
-                tol=tol,
-                maxiter=maxiter or max(10 * m, 2000),
+                W, k=k_eff, which=which, v0=v0, tol=tol, maxiter=maxiter or max(10 * m, 2000)
             )
         except Exception:
-            # Fallback to dense eigendecomposition for small/moderate matrices
             if m <= 4000:
-                W_dense = W.toarray()
-                W_dense = 0.5 * (W_dense + W_dense.T)
-                vals, vecs = eigh(W_dense)
+                vals, vecs = _dense()
             else:
                 vals, vecs = eigsh(
-                    W,
-                    k=k_eff,
-                    which=which,
-                    v0=v0,
-                    tol=1e-3,
-                    maxiter=max(20 * m, 5000),
+                    W, k=k_eff, which=which, v0=v0, tol=1e-3, maxiter=max(20 * m, 5000)
                 )
 
     if which == "LM":
-        order = np.argsort(np.abs(vals))[::-1][:k_eff]
+        order = np.argsort(-np.abs(vals), kind="stable")[:k_eff]
     else:
-        order = np.argsort(vals)[::-1][:k_eff]
-
+        order = np.argsort(-vals, kind="stable")[:k_eff]
     return vals[order].astype(np.float64), vecs[:, order].astype(np.float64)
 
 
@@ -373,35 +426,31 @@ def _component_eigendecomposition(
     which: Literal["LA", "LM"] = "LA",
     random_state: int = 42,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Compute exact rank-d eigendecomposition respecting connected components.
+    """Rank-d eigendecomposition computed separately on each connected component.
 
-    Decomposes W per connected component so degenerate extremal eigenvalues
-    across disconnected components (e.g., eigenvalue 1.0 of normalized adjacency)
-    are never missed by single-vector Lanczos (ARPACK).
+    A disconnected graph has repeated extremal eigenvalues (one per component),
+    which single-vector Lanczos (ARPACK) can miss. Decomposing each component
+    and merging the candidates returns all of them.
     """
     m = W.shape[0]
     n_cc, cc_labels = connected_components(W, directed=False)
     if n_cc <= 1:
         return _truncated_eigendecomposition(W, d=d, which=which, random_state=random_state)
 
+    W_csr = sparse.csr_matrix(W)
     cand_vals = []
     cand_vecs = []
     for c in range(n_cc):
         idx = np.flatnonzero(cc_labels == c)
-        size = len(idx)
-        if size == 0:
-            continue
-        if size == 1:
-            # Isolated node has eigenvalue 0
+        if len(idx) == 1:
             v_full = np.zeros(m, dtype=np.float64)
             v_full[idx[0]] = 1.0
-            cand_vals.append(0.0)
+            cand_vals.append(float(W_csr[idx[0], idx[0]]))  # 1x1 block: its diagonal
             cand_vecs.append(v_full)
             continue
-        sub_W = W[idx][:, idx].tocsr()
-        k_sub = min(d, size)
+        sub_W = W_csr[idx][:, idx].tocsr()
         vals_c, vecs_c = _truncated_eigendecomposition(
-            sub_W, d=k_sub, which=which, random_state=random_state + c
+            sub_W, d=min(d, len(idx)), which=which, random_state=random_state + c
         )
         for j in range(len(vals_c)):
             v_full = np.zeros(m, dtype=np.float64)
@@ -413,45 +462,44 @@ def _component_eigendecomposition(
     all_vecs = np.column_stack(cand_vecs)
     k_eff = min(d, len(all_vals))
     if which == "LM":
-        order = np.argsort(np.abs(all_vals))[::-1][:k_eff]
+        order = np.argsort(-np.abs(all_vals), kind="stable")[:k_eff]
     else:
-        order = np.argsort(all_vals)[::-1][:k_eff]
+        order = np.argsort(-all_vals, kind="stable")[:k_eff]
     return all_vals[order], all_vecs[:, order]
 
 
 class SpectACl:
     """Spectral Averagely-dense Clustering (Hess et al., AAAI 2019).
 
-    Implements both unnormalized SpectACl (epsilon-neighborhood graph) and
-    normalized SpectACl(N) (symmetrically normalized k-NN graph), as well as
-    precomputed adjacency matrix clustering for network datasets.
+    Four steps (Section 3.1 of the paper): (1) adjacency matrix W; (2) truncated
+    eigendecomposition W ~ V Lambda V^T of rank d; (3) projected embedding
+    U_jk = |V_jk| |lambda_k|^{1/2}; (4) k-means with r clusters on the rows of U.
 
     Parameters
     ----------
     n_clusters : int
-        Number of clusters r to find.
+        Number of clusters r.
     d : int, default=50
-        Embedding dimensionality (number of projected eigenvectors).
+        Embedding dimension (number of projected eigenvectors).
     normalize : bool, default=False
-        If False, runs unnormalized SpectACl; if True, applies symmetric
-        degree normalization W_tilde = D^{-1/2} W D^{-1/2} (SpectACl(N)).
+        False: SpectACl on the epsilon graph. True: SpectACl(N) on the
+        symmetrically normalised k-NN graph D^{-1/2} W D^{-1/2}.
     affinity : {"auto", "epsilon", "knn", "precomputed"}, default="auto"
-        Graph construction strategy. When "auto", uses "epsilon" for
-        ``normalize=False`` and "knn" for ``normalize=True``, matching Section 4.1.
+        "auto" uses "epsilon" for ``normalize=False`` and "knn" for
+        ``normalize=True`` (Section 4.1).
     eps : float or None, default=None
-        Neighborhood radius for epsilon-graph. Estimated via 90%/10-neighbor
-        heuristic when None.
+        Radius of the epsilon graph; None applies the 90% / 10-neighbour heuristic.
     n_neighbors : int, default=10
-        Number of nearest neighbors k for k-NN graph (or min_neighbors for eps).
+        k of the k-NN graph, and the neighbour count of the epsilon heuristic.
     knn_symmetrize : {"average", "union", "mutual"}, default="average"
-        Symmetrization strategy for k-NN adjacency matrix.
-    eig_which : {"LA", "LM"}, default="LA"
-        Eigenvalue selection criterion: "LA" (largest algebraic) or
-        "LM" (largest absolute magnitude).
+        Symmetrisation of the k-NN graph.
+    eig_which : {"LM", "LA"}, default="LM"
+        Which eigenvalues are kept. "LM" (largest |lambda|) is the paper's
+        definition of the truncated eigendecomposition; "LA" is an ablation.
     n_init : int, default=10
         Number of k-means restarts.
     random_state : int, default=42
-        Random seed for deterministic eigendecomposition and k-means.
+        Seed of the ARPACK start vector and of k-means.
     """
 
     def __init__(
@@ -463,7 +511,7 @@ class SpectACl:
         eps: Optional[float] = None,
         n_neighbors: int = 10,
         knn_symmetrize: Literal["average", "union", "mutual"] = "average",
-        eig_which: Literal["LA", "LM"] = "LA",
+        eig_which: Literal["LM", "LA"] = "LM",
         n_init: int = 10,
         random_state: int = 42,
     ) -> None:
@@ -488,15 +536,16 @@ class SpectACl:
         self.average_density_: Optional[float] = None
 
     def _prepare_adjacency(self, X: ArrayLike) -> sparse.csr_matrix:
-        """Build or validate the symmetric adjacency matrix W."""
+        """Build (or validate) the symmetric adjacency matrix W."""
         mode = self.affinity
         if mode == "auto":
             mode = "knn" if self.normalize else "epsilon"
 
         if mode == "precomputed":
+            # A precomputed graph is used as given (only symmetrised); its
+            # diagonal is kept so that graph variants with self-loops can be tested.
             W = sparse.csr_matrix(X, dtype=np.float64)
-            W = 0.5 * (W + W.T)
-            W.setdiag(0.0)
+            W = (0.5 * (W + W.T)).tocsr()
             W.eliminate_zeros()
             self.eps_ = None
         elif mode == "epsilon":
@@ -506,9 +555,7 @@ class SpectACl:
             self.eps_ = eps_used
         elif mode == "knn":
             W = build_knn_graph(
-                np.asarray(X),
-                n_neighbors=self.n_neighbors,
-                symmetrize=self.knn_symmetrize,
+                np.asarray(X), n_neighbors=self.n_neighbors, symmetrize=self.knn_symmetrize
             )
             self.eps_ = None
         else:
@@ -518,20 +565,33 @@ class SpectACl:
             W = normalize_adjacency(W, alpha=0.5)
         return W
 
-    def _compute_embedding(self, eigenvalues: np.ndarray, eigenvectors: np.ndarray) -> np.ndarray:
-        """Compute projected nonnegative embedding U_jk = |V_jk| * |lambda_k|^{1/2}."""
-        weights = np.sqrt(np.abs(eigenvalues))
-        return np.abs(eigenvectors) * weights[np.newaxis, :]
+    @staticmethod
+    def projected_embedding(eigenvalues: np.ndarray, eigenvectors: np.ndarray) -> np.ndarray:
+        """Return the projected embedding U_jk = |V_jk| * |lambda_k|^{1/2} (step 3).
+
+        Parameters
+        ----------
+        eigenvalues : np.ndarray of shape (d,)
+            Eigenvalues lambda_1..lambda_d.
+        eigenvectors : np.ndarray of shape (m, d)
+            Corresponding eigenvectors.
+
+        Returns
+        -------
+        np.ndarray of shape (m, d)
+            Nonnegative embedding U.
+        """
+        return np.abs(eigenvectors) * np.sqrt(np.abs(eigenvalues))[np.newaxis, :]
 
     def fit(self, X: ArrayLike, y: Optional[np.ndarray] = None) -> "SpectACl":
-        """Fit SpectACl clustering to feature matrix X or precomputed adjacency W.
+        """Fit SpectACl to a feature matrix or a precomputed adjacency matrix.
 
         Parameters
         ----------
         X : np.ndarray or scipy.sparse.spmatrix
-            Data matrix of shape (m, n) or precomputed adjacency matrix of shape (m, m).
+            Data of shape (m, n), or adjacency of shape (m, m) if affinity="precomputed".
         y : Ignored
-            Not used, present for API consistency.
+            Present for API consistency.
 
         Returns
         -------
@@ -542,28 +602,21 @@ class SpectACl:
         self.adjacency_ = W
 
         vals, vecs = _truncated_eigendecomposition(
-            W,
-            d=self.d,
-            which=self.eig_which,
-            random_state=self.random_state,
+            W, d=self.d, which=self.eig_which, random_state=self.random_state
         )
         self.eigenvalues_ = vals
         self.eigenvectors_ = vecs
 
-        U = self._compute_embedding(vals, vecs)
+        U = self.projected_embedding(vals, vecs)
         self.embedding_ = U
 
-        km = KMeans(
-            n_clusters=self.n_clusters,
-            n_init=self.n_init,
-            random_state=self.random_state,
-        )
+        km = KMeans(n_clusters=self.n_clusters, n_init=self.n_init, random_state=self.random_state)
         self.labels_ = km.fit_predict(U)
         self.average_density_ = compute_average_density(self.labels_, W)
         return self
 
     def fit_predict(self, X: ArrayLike, y: Optional[np.ndarray] = None) -> np.ndarray:
-        """Fit SpectACl and return predicted cluster labels.
+        """Fit SpectACl and return the cluster labels.
 
         Parameters
         ----------
@@ -575,7 +628,7 @@ class SpectACl:
         Returns
         -------
         labels : np.ndarray of shape (m,)
-            Predicted cluster labels in {0, ..., n_clusters - 1}.
+            Cluster labels in {0, ..., n_clusters - 1}.
         """
         self.fit(X, y)
         assert self.labels_ is not None
@@ -583,124 +636,166 @@ class SpectACl:
 
 
 class RobustSpectralClustering:
-    """Clean Python implementation of Robust Spectral Clustering (Bojchevski et al., KDD 2017).
+    """Robust Spectral Clustering (Bojchevski, Matkovic & Günnemann, KDD 2017).
 
-    Models the k-NN affinity matrix A = G + S as a clean community graph G plus a
-    sparse corruption matrix S (at most ``theta`` corrupted edges per node),
-    alternating between spectral embedding of G and updating corrupted edges S
-    (edges whose endpoints have the largest embedding distance).
+    Re-implemented from the algorithm description. The paper under study ran
+    RSC "with default values", so the defaults below are those of the authors'
+    public implementation: nn=15, theta=20, m=0.5, laplacian=1, n_iter=50.
+
+    Model: the binary symmetric k-NN graph A = A_g + A_c is a clean graph A_g
+    plus a sparse corruption A_c. Alternating optimisation:
+
+    1. Spectral step: H = eigenvectors of the k smallest eigenvalues h of
+       L u = h u (laplacian=0, L = D - A_g) or L u = h D u (laplacian=1,
+       random-walk Laplacian), all computed on the current A_g.
+    2. Stop when the trace sum(h) no longer decreases (by more than 1e-10).
+    3. Corruption step: every edge (i, j) of the ORIGINAL A gets the score
+       p_ij = ||H_i - H_j||^2 (laplacian=0), or
+       p_ij = ||H_i - H_j||^2 - sum_l h_l H_il^2 - sum_l h_l H_jl^2 (laplacian=1).
+       Edges are removed greedily by decreasing p_ij > 0, at most ``theta`` in
+       total (a global budget) and at most floor(m * deg_i) at each endpoint
+       (deg from the original A). A_g = A - A_c is rebuilt from A each round.
+    4. Final labels: k-means on H (rows L2-normalised if ``normalize``).
+
+    The generalised problem L u = h D u is solved through the equivalent
+    standard problem on D^{-1/2} A_g D^{-1/2} (h = 1 - mu, u = D^{-1/2} v), and
+    the smallest eigenvalues of L through the largest of (c I - L); both avoid
+    ARPACK's slow "smallest magnitude" mode and give the same eigenpairs.
 
     Parameters
     ----------
     n_clusters : int
-        Number of clusters r.
-    n_neighbors : int, default=10
-        Number of nearest neighbors k for the initial k-NN graph.
+        Number of clusters k (also the number of eigenvectors).
+    n_neighbors : int, default=15
+        k of the k-NN graph (point itself excluded).
     theta : int, default=20
-        Maximum number of corrupted edges removed per node (or fraction scaled
-        to degree when smaller).
-    m_corrupt : float, default=0.10
-        Global fraction of edges allowed to be marked as corruptions S.
-    n_iter : int, default=5
-        Number of alternating graph-refinement / spectral-embedding iterations.
+        Global number of corrupted edges removed per round.
+    m : float, default=0.5
+        Maximum fraction of its edges a node may lose.
+    laplacian : {0, 1}, default=1
+        0: unnormalised Laplacian; 1: random-walk Laplacian.
+    n_iter : int, default=50
+        Maximum number of alternating rounds.
+    normalize : bool, default=False
+        L2-normalise the rows of H before k-means.
     n_init : int, default=10
         Number of k-means restarts.
     random_state : int, default=42
-        Random seed for reproducibility.
+        Seed of the eigensolver start vector and of k-means.
     """
 
     def __init__(
         self,
         n_clusters: int,
-        n_neighbors: int = 10,
+        n_neighbors: int = 15,
         theta: int = 20,
-        m_corrupt: float = 0.10,
-        n_iter: int = 5,
+        m: float = 0.5,
+        laplacian: int = 1,
+        n_iter: int = 50,
+        normalize: bool = False,
         n_init: int = 10,
         random_state: int = 42,
     ) -> None:
+        if laplacian not in (0, 1):
+            raise ValueError("laplacian must be 0 (L) or 1 (L_rw)")
         self.n_clusters = n_clusters
         self.n_neighbors = n_neighbors
         self.theta = theta
-        self.m_corrupt = m_corrupt
+        self.m = m
+        self.laplacian = laplacian
         self.n_iter = n_iter
+        self.normalize = normalize
         self.n_init = n_init
         self.random_state = random_state
         self.labels_: Optional[np.ndarray] = None
         self.embedding_: Optional[np.ndarray] = None
+        self.n_iter_: int = 0
+        self.removed_edges_: int = 0
 
-    def fit_predict(self, X: np.ndarray) -> np.ndarray:
-        """Fit Robust Spectral Clustering to feature matrix X and return labels.
+    def _spectral_step(self, Ag: sparse.csr_matrix) -> Tuple[np.ndarray, np.ndarray]:
+        """Return the k smallest eigenvalues h and eigenvectors H of the chosen Laplacian."""
+        k = self.n_clusters
+        deg = np.asarray(Ag.sum(axis=1)).ravel()
+        if self.laplacian == 1:
+            inv_sqrt = np.zeros_like(deg)
+            inv_sqrt[deg > 0] = 1.0 / np.sqrt(deg[deg > 0])
+            A_sym = normalize_adjacency(Ag, alpha=0.5)
+            mu, V = _component_eigendecomposition(A_sym, d=k, which="LA", random_state=self.random_state)
+            h = 1.0 - mu
+            H = V * inv_sqrt[:, None]  # u = D^{-1/2} v, so that u^T D u = 1
+        else:
+            c = 2.0 * float(deg.max()) + 1.0  # spectrum of L lies in [0, 2 max deg]
+            L = sparse.diags(deg) - Ag
+            M = (sparse.identity(Ag.shape[0], format="csr") * c - L).tocsr()
+            mu, H = _component_eigendecomposition(M, d=k, which="LA", random_state=self.random_state)
+            h = c - mu
+        h = np.where(np.abs(h) < 1e-10, 0.0, h)
+        order = np.argsort(h, kind="stable")
+        return h[order], H[:, order]
+
+    def fit_predict(self, X: np.ndarray, y: Optional[np.ndarray] = None) -> np.ndarray:
+        """Fit RSC on the feature matrix X and return the cluster labels.
 
         Parameters
         ----------
         X : np.ndarray of shape (m, n)
             Input feature matrix.
+        y : Ignored
+            Not used.
 
         Returns
         -------
         labels : np.ndarray of shape (m,)
-            Predicted cluster assignments.
+            Cluster labels.
         """
         A = build_knn_graph(X, n_neighbors=self.n_neighbors, symmetrize="union")
-        A_coo = sparse.triu(A, k=1).tocoo()
-        u_idx = A_coo.row
-        v_idx = A_coo.col
-        n_edges = len(u_idx)
-        m = A.shape[0]
-        r = self.n_clusters
+        n = A.shape[0]
+        deg0 = np.asarray(A.sum(axis=1)).ravel()
+        lower = sparse.tril(A, k=-1).tocoo()
+        e_i, e_j = lower.row, lower.col
 
-        G = A.copy()
-        H = np.zeros((m, r), dtype=np.float64)
-
-        for _ in range(self.n_iter):
-            # Normalized adjacency of current clean graph G
-            G_norm = normalize_adjacency(G, alpha=0.5)
-            _, vecs = _component_eigendecomposition(
-                G_norm, d=r, which="LA", random_state=self.random_state
-            )
-            # Row-normalize spectral embedding (Ng-Jordan-Weiss)
-            row_norms = np.linalg.norm(vecs, axis=1, keepdims=True)
-            row_norms = np.where(row_norms > 1e-12, row_norms, 1.0)
-            H = vecs / row_norms
-
-            if n_edges == 0:
+        Ag = A.copy()
+        prev_trace = np.inf
+        H = np.zeros((n, self.n_clusters))
+        for it in range(self.n_iter):
+            h, H = self._spectral_step(Ag)
+            self.n_iter_ = it + 1
+            trace = float(h.sum())
+            if self.theta == 0 or prev_trace - trace < 1e-10:
                 break
+            prev_trace = trace
 
-            # Identify corrupted edges: largest squared embedding distance ||H_u - H_v||^2
-            edge_dist = np.sum((H[u_idx] - H[v_idx]) ** 2, axis=1)
-            n_remove = int(min(self.m_corrupt * n_edges, self.theta * m / 2))
-            if n_remove <= 0:
-                break
+            if self.laplacian == 1:
+                scaled = (H ** 2) @ h  # sum_l h_l H_il^2 for every node i
+                score = np.sum((H[e_i] - H[e_j]) ** 2, axis=1) - scaled[e_i] - scaled[e_j]
+            else:
+                score = np.sum((H[e_i] - H[e_j]) ** 2, axis=1)
 
-            order = np.argsort(edge_dist)[::-1]
-            keep = np.ones(n_edges, dtype=bool)
-            deg_removed = np.zeros(m, dtype=np.int32)
-            deg_total = np.asarray(A.sum(axis=1)).ravel()
-            removed = 0
-            for e in order:
-                if removed >= n_remove or edge_dist[e] <= 1e-4:
+            allowed = np.floor(self.m * deg0).astype(np.int64)
+            removed_i, removed_j = [], []
+            for e in np.argsort(-score, kind="stable"):
+                if len(removed_i) >= self.theta or score[e] <= 0:
                     break
-                i, j = u_idx[e], v_idx[e]
-                # Preserve connectivity: keep at least 2 edges per node
-                if (
-                    deg_removed[i] < self.theta
-                    and deg_removed[j] < self.theta
-                    and deg_total[i] - deg_removed[i] > 2
-                    and deg_total[j] - deg_removed[j] > 2
-                ):
-                    keep[e] = False
-                    deg_removed[i] += 1
-                    deg_removed[j] += 1
-                    removed += 1
+                i, j = e_i[e], e_j[e]
+                if allowed[i] > 0 and allowed[j] > 0:
+                    allowed[i] -= 1
+                    allowed[j] -= 1
+                    removed_i.append(i)
+                    removed_j.append(j)
 
-            kept_u = u_idx[keep]
-            kept_v = v_idx[keep]
-            data = np.ones(len(kept_u), dtype=np.float64)
-            G_upper = sparse.csr_matrix((data, (kept_u, kept_v)), shape=(m, m), dtype=np.float64)
-            G = (G_upper + G_upper.T).tocsr()
+            self.removed_edges_ = len(removed_i)
+            Ac = sparse.csr_matrix(
+                (np.ones(len(removed_i)), (removed_i, removed_j)), shape=(n, n)
+            )
+            Ac = Ac.maximum(Ac.T)
+            Ag = (A - Ac).tocsr()
+            Ag.eliminate_zeros()
 
-        self.embedding_ = H
-        km = KMeans(n_clusters=r, n_init=self.n_init, random_state=self.random_state)
-        self.labels_ = km.fit_predict(H)
+        emb = H
+        if self.normalize:
+            norms = np.linalg.norm(emb, axis=1, keepdims=True)
+            emb = emb / np.where(norms > 1e-12, norms, 1.0)
+        self.embedding_ = emb
+        km = KMeans(n_clusters=self.n_clusters, n_init=self.n_init, random_state=self.random_state)
+        self.labels_ = km.fit_predict(emb)
         return self.labels_

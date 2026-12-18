@@ -2,7 +2,7 @@
 \label{sec:ablation_new}
 
 \subsection{Nghiên cứu khảo sát thành phần tự thiết kế (\texttt{02\_ablation\_study.py})}
-Chúng tôi thiết kế bốn thực nghiệm khảo sát thành phần hoàn toàn mới (không có trong bài báo gốc) nhằm kiểm chứng định lượng vai trò của từng mô-đun trong SpectACl và đánh giá ba hướng cải tiến đã đề xuất tại Mục~\ref{sec:critical}.
+Chúng tôi thiết kế năm thực nghiệm khảo sát thành phần hoàn toàn mới (không có trong bài báo gốc) nhằm kiểm chứng định lượng vai trò của từng mô-đun trong SpectACl và đánh giá ba hướng cải tiến đã đề xuất tại Mục~\ref{sec:critical}. Trong mọi ablation, các biến thể (kể cả hàng ``SpectACl (gốc)'' và ``SpectACl(N) (gốc)'') chọn trị riêng theo \texttt{LA}, vì Split-SpectACl chỉ định nghĩa cho trị riêng dương; nhờ vậy khác biệt giữa các hàng chỉ đến từ thành phần đang khảo sát. Bảng~\ref{tab:real_repro} ở Mục~\ref{sec:exp_main} dùng \texttt{LM} theo định nghĩa của bài báo, nên các hàng ``gốc'' ở đây có thể lệch nhẹ so với bảng đó (ví dụ SNAP: $0.470$ với \texttt{LA} so với $0.454$ với \texttt{LM}).
 
 \textbf{Ablation 1 — Kiểm chứng Định lý~\ref{thm:split} và phép chiếu dấu (\texttt{Signed} vs. \texttt{|V|} vs. \texttt{Split}):}
 Kiểm chứng số trên \textit{two circles} xác nhận 100\% kết quả của Định lý~\ref{thm:split}: với mọi $k \in \{1,\dots,8\}$ có $\lambda_k > 0$, cả hai phần dương và âm đều thỏa $\delta(v_k^+, W) \ge \lambda_k$ và $\delta(v_k^-, W) \ge \lambda_k$ (ví dụ tại $k=8$: $\lambda_8 = 24.44$, trong khi $\delta(v_8^+, W)=26.60$ và $\delta(v_8^-, W)=24.86$). Hình~\ref{fig:fig7_ab1} so sánh năm cấu hình chiếu trên bốn bộ dữ liệu tổng hợp:
@@ -128,14 +128,26 @@ Bảng~\ref{tab:ab4_summary} đối chiếu sáu biến thể trên toàn bộ 6
 \end{tabular}
 \end{table*}
 
+\subsubsection{Ablation 5 -- Chi phí bộ nhớ và thời gian theo kích thước dữ liệu}
+Bài báo chạy MNIST với $m = 60{,}000$, còn chúng tôi dùng tập con 10k. Để định lượng chi phí của quyết định này, chúng tôi đo trên các tập con phân tầng của MNIST với $m \in \{2.5\text{k}, 5\text{k}, 10\text{k}, 20\text{k}\}$ số phần tử khác 0 của $W$, phần bộ nhớ tăng thêm lúc đỉnh (RSS của tiến trình, lấy mẫu mỗi 20~ms bằng \texttt{psutil}) và thời gian của hai bước: dựng đồ thị và \texttt{eigsh} với $d = 50$. \texttt{psutil} chỉ dùng để đo, không tham gia thuật toán. Kết quả ở Hình~\ref{fig:fig12_scaling}; số liệu chi tiết ở Bảng~\ref{tab:ab5} (Phụ lục~\ref{app:repro}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig12_memory_scaling.pdf}
+\caption{Ablation 5: số phần tử khác 0 của $W$ (trái, thang log) và thời gian dựng đồ thị cộng \texttt{eigsh} (phải) theo $m$ trên MNIST.}
+\label{fig:fig12_scaling}
+\end{figure}
+
+Số cạnh của đồ thị 10-NN tăng tuyến tính (số mũ khớp $1.01$), còn của đồ thị $\epsilon$ tăng theo $m^{1.46}$: khi $m$ tăng, quy tắc 90\%/10 láng giềng chọn $\epsilon$ nhỏ hơn, nên $\mu$ giảm và số cạnh tăng chậm hơn $m^2$. Ngoại suy đến $m = 60{,}000$ cho khoảng $4.1 \cdot 10^{7}$ phần tử ($\approx 0.45$~GB ở dạng CSR), gấp khoảng 45 lần đồ thị 10-NN. Nếu đồ thị dày như $\mu = 0.05$ mà Bảng~1 của bài báo ghi cho MNIST thì con số là $1.8 \cdot 10^{8}$ phần tử ($\approx 2$~GB). Thời gian cũng cho thấy chi phí của SpectACl nằm chủ yếu ở bước dựng đồ thị $\epsilon$, không phải ở \texttt{eigsh}. Đây là cái giá về bộ nhớ của mục tiêu mật độ mà bài báo không thảo luận.
+
 \subsection{Đánh giá khả năng tổng quát hóa trên hai bộ dữ liệu mới (\texttt{03\_new\_dataset.py})}
 
 Để kiểm chứng SpectACl ngoài phạm vi tác giả đã thử nghiệm, chúng tôi đánh giá trên hai bộ dữ liệu mới mang bản chất bổ trợ: \textbf{Fashion-MNIST (10k)}~\cite{xiao2017fashion} (ảnh $784$ chiều, $10$ lớp trang phục) và \textbf{Cora Citation Network}~\cite{sen2008cora} ($2{,}708$ bài báo, $5{,}278$ cạnh trích dẫn vô hướng, $1{,}433$ đặc trưng túi từ, $7$ chủ đề).
 
 \textbf{1) Kết quả và phân tích sâu trên Fashion-MNIST (10k):}
-Bảng~\ref{tab:fmnist} và Hình~\ref{fig:fig10_fmnist} trình bày kết quả định lượng cùng ma trận đối khớp cụm. Trong khi DBSCAN hoàn toàn thất bại trong không gian 784 chiều ($\text{NMI}=0.016, \text{ARI}=0.001$) và \texttt{SpectACl} chưa chuẩn hóa đạt mức khiêm tốn ($\text{ACC}=0.502, \text{NMI}=0.447$), hai biến thể mở rộng của nhóm dẫn đầu toàn bảng: \textbf{\texttt{Split-SpectACl(N)}} đạt cao nhất về ACC ($\mathbf{0.5825}$, vượt SC $+5.55\%$ và SpectACl(N) $+3.77\%$), F1 ($\mathbf{0.5798}$) và NMI ($\mathbf{0.6144}$), còn \textbf{\texttt{SNN-Split}} đạt cao nhất về ARI ($\mathbf{0.4267}$) với thời gian chạy nhanh hơn (\texttt{6.59s} vs. \texttt{7.61s}).
+Bảng~\ref{tab:fmnist} và Hình~\ref{fig:fig10_fmnist} trình bày kết quả định lượng cùng ma trận đối khớp cụm. Trong khi DBSCAN hoàn toàn thất bại trong không gian 784 chiều ($\text{NMI}=0.016, \text{ARI}=0.001$) và \texttt{SpectACl} chưa chuẩn hóa đạt mức khiêm tốn ($\text{ACC}=0.461, \text{NMI}=0.419$), hai biến thể mở rộng của nhóm dẫn đầu toàn bảng: \textbf{\texttt{Split-SpectACl(N)}} đạt cao nhất về ACC ($\mathbf{0.5825}$, vượt SC $+5.55\%$ và SpectACl(N) $+3.77\%$), F1 ($\mathbf{0.5798}$) và NMI ($\mathbf{0.6144}$), còn \textbf{\texttt{SNN-Split}} đạt cao nhất về ARI ($\mathbf{0.4267}$). RSC (cài đặt theo thuật toán gốc) đạt $\text{NMI}=0.597$, ngang SC.
 
-Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} xác nhận một hiện tượng tương đồng đáng kinh ngạc với Hình~6 của bài báo trên MNIST: \texttt{SpectACl} chưa chuẩn hóa tách thuần khiết lớp quần dài (\textit{Trouser}, hàng $Y_{\cdot,7}$) nhờ hình khối dọc đặc trưng, nhưng lại gom lẫn các loại áo/váy theo \textbf{cường độ độ sáng điểm ảnh} (hàng $Y_{\cdot,8}$ gom áo tối màu còn hàng $Y_{\cdot,2}$ gom áo sáng/nhạt màu). Do đó, trong không gian ảnh chiều cao, đồ thị $\epsilon$ chưa chuẩn hóa tiếp tục bị chi phối bởi chuẩn Euclid toàn cục (tổng độ sáng ảnh), trong khi chuẩn hóa bậc + tách dấu (\texttt{Split-SpectACl(N)} / \texttt{SNN-Split}) khắc phục rõ rệt hạn chế này.
+Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} xác nhận một hiện tượng tương đồng đáng kinh ngạc với Hình~6 của bài báo trên MNIST: \texttt{SpectACl} chưa chuẩn hóa tách thuần khiết lớp quần dài (\textit{Trouser}, hàng $Y_{\cdot,0}$) nhờ hình khối dọc đặc trưng, nhưng lại gom lẫn các loại áo/váy theo \textbf{cường độ độ sáng điểm ảnh} (hàng $Y_{\cdot,4}$ gom váy và áo thun tối màu, hàng $Y_{\cdot,8}$ gom áo xám/sáng màu). Do đó, trong không gian ảnh chiều cao, đồ thị $\epsilon$ chưa chuẩn hóa tiếp tục bị chi phối bởi chuẩn Euclid toàn cục (tổng độ sáng ảnh), trong khi chuẩn hóa bậc + tách dấu (\texttt{Split-SpectACl(N)} / \texttt{SNN-Split}) khắc phục rõ rệt hạn chế này.
 
 \begin{table}[!t]
 \centering
@@ -147,11 +159,11 @@ Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} xác nhận
 \toprule
 \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{NMI} & \textbf{ARI} & \textbf{Sil.} & \textbf{DBI} \\
 \midrule
-SpectACl                   & 0.5020 & 0.5156 & 0.4468 & 0.2465 & 0.007 & 3.18 \\
+SpectACl                   & 0.4614 & 0.4641 & 0.4189 & 0.2314 & $-0.008$ & 3.24 \\
 SpectACl(N)                & 0.5448 & 0.5518 & 0.5806 & 0.3453 & 0.040 & 2.61 \\
-SC                         & 0.5270 & 0.5050 & 0.6005 & 0.4147 & \textbf{0.153} & \textbf{1.88} \\
+SC                         & 0.5270 & 0.5050 & 0.6005 & 0.4147 & 0.153 & 1.88 \\
 DBSCAN                     & 0.1137 & 0.0385 & 0.0159 & 0.0009 & 0.096 & 5.31 \\
-RSC                        & 0.3426 & 0.2462 & 0.5933 & 0.2798 & $-0.065$ & 2.08 \\
+RSC                        & 0.5248 & 0.5043 & 0.5966 & 0.4078 & \textbf{0.154} & \textbf{1.87} \\
 \textbf{Split-SpectACl(N)} & \textbf{0.5825} & \textbf{0.5798} & \textbf{0.6144} & 0.4169 & 0.129 & 1.95 \\
 Power-SpectACl(N, $p=1.5$) & 0.4712 & 0.4616 & 0.5684 & 0.3149 & 0.055 & 2.44 \\
 \textbf{SNN-Split}         & 0.5503 & 0.5167 & 0.5963 & \textbf{0.4267} & 0.090 & 2.11 \\
@@ -169,16 +181,16 @@ Power-SpectACl(N, $p=1.5$) & 0.4712 & 0.4616 & 0.5684 & 0.3149 & 0.055 & 2.44 \\
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.92\columnwidth]{figures/fig10b_fashion_mnist_styles.pdf}
-\caption{Phân tích định tính các cụm của \texttt{SpectACl} chưa chuẩn hóa trên Fashion-MNIST: cụm $Y_{\cdot,7}$ thuần quần dài, trong khi $Y_{\cdot,8}$ (áo tối màu) và $Y_{\cdot,2}$ (áo sáng màu) phân tách theo mật độ độ sáng điểm ảnh thay vì nhãn lớp.}
+\caption{Phân tích định tính các cụm của \texttt{SpectACl} chưa chuẩn hóa trên Fashion-MNIST: cụm $Y_{\cdot,0}$ thuần quần dài, trong khi $Y_{\cdot,4}$ (váy và áo thun tối màu) và $Y_{\cdot,8}$ (áo xám/sáng màu) phân tách theo độ sáng điểm ảnh thay vì loại trang phục. Mỗi hàng là 6 ảnh chọn ngẫu nhiên (\texttt{seed=42}) từ một cụm.}
 \label{fig:fig10b_fmnist_styles}
 \end{figure}
 
 \textbf{2) Kết quả và phân tích cấu trúc đồ thị trên Cora Citation Network:}
-Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textbf{$78$ thành phần liên thông} (thành phần lớn nhất chiếm $91.77\%$ với $2{,}485$ nút, kèm $77$ đảo trích dẫn nhỏ, bậc trung bình $3.90$, bậc cực đại $168$). Đặc trưng cấu trúc này tạo ra sự phân hóa sắc nét ở Bảng~\ref{tab:cora} và Hình~\ref{fig:fig11_cora}:
+Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textbf{$78$ thành phần liên thông} (thành phần lớn nhất chiếm $91.77\%$ với $2{,}485$ nút, kèm $77$ đảo trích dẫn nhỏ, bậc trung bình $3.90$, bậc cực đại $168$). Đặc trưng cấu trúc này tạo ra sự phân hóa sắc nét ở Bảng~\ref{tab:cora} (biểu đồ tương ứng ở Hình~\ref{fig:fig11_cora}, Phụ lục~\ref{app:repro}):
 \begin{itemize}
-    \item \textit{Chế độ thuần đồ thị ($W_{\mathrm{cite}}$):} \texttt{SC} sụp đổ hoàn toàn ($\text{NMI}=0.013, \text{ARI}=-0.004$) vì toàn bộ 7 vector riêng trị riêng $0$ bị chiếm dụng bởi các thành phần liên thông rời rạc nhỏ! \texttt{SpectACl(N)} cũng suy giảm mạnh ($\text{NMI}=0.147$) do chuẩn hóa bậc đẩy trị riêng của mọi đảo nhỏ lên bằng $1.0$. Ngược lại, \texttt{SpectACl} chưa chuẩn hóa ($\text{NMI}=0.226$) kháng tốt các đảo nhỏ nhờ mật độ lõi cao, và hai mở rộng của nhóm đạt thành tích tốt nhất: \textbf{\texttt{Split-SpectACl}} dẫn đầu về ACC ($\mathbf{0.3807}$) và mật độ trung bình ($\delta = 28.44 > 25.62$), còn \textbf{\texttt{Frac-SpectACl} ($\alpha=0.25$)} dẫn đầu toàn bảng về F1 ($\mathbf{0.3356}$), NMI ($\mathbf{0.2495}$, $+10.3\%$ so với SpectACl) và ARI ($\mathbf{0.0788}$, $+68\%$).
-    \item \textit{Chế độ thuần đặc trưng ($X \in \{0,1\}^{2708\times 1433}$):} Cả \texttt{SpectACl} ($\text{NMI}=0.009$), \texttt{SpectACl(N)} ($0.025$) lẫn DBSCAN ($0.002$) đều suy sụp trên vector túi từ nhị phân thưa 1\,433 chiều; riêng \textbf{\texttt{SNN-Split}} nâng NMI vọt lên $0.1451$ (gấp $16.7\times$ SpectACl gốc và $5.8\times$ SpectACl(N)), tiệm cận SC ($0.167$).
-    \item \textit{Chế độ hợp nhất ($W_{\mathrm{cite}} + 0.5 W_{\mathrm{snn}}(X)$):} Thử nghiệm này mang lại một bài học thực tiễn quan trọng: do đồ thị $W_{\mathrm{snn}}(X)$ dày hơn đồ thị trích dẫn rất nhiều (mật độ trung bình tăng từ $25.6$ lên $438.6$), trọng số cộng tuyến tính $0.5$ đã lấn át tín hiệu cạnh trích dẫn sạch, kéo NMI xuống $0.137$. Muốn hợp nhất hiệu quả hai nguồn đồ thị khác bậc mật độ, cần chuẩn hóa tổng bậc từng thành phần trước khi cộng.
+    \item \textit{Chế độ thuần đồ thị ($W_{\mathrm{cite}}$):} \texttt{SC} sụp đổ ($\text{NMI}=0.038, \text{ARI}=0.003$) vì toàn bộ 7 vector riêng trị riêng $0$ bị chiếm dụng bởi các thành phần liên thông rời rạc nhỏ! \texttt{SpectACl(N)} cũng suy giảm mạnh ($\text{NMI}=0.109$) do chuẩn hóa bậc đẩy trị riêng của mọi đảo nhỏ lên bằng $1.0$. Ngược lại, \texttt{SpectACl} chưa chuẩn hóa ($\text{NMI}=0.210$) kháng tốt các đảo nhỏ nhờ mật độ lõi cao, và hai mở rộng của nhóm đạt thành tích tốt nhất: \textbf{\texttt{Split-SpectACl}} dẫn đầu về ACC ($\mathbf{0.3807}$) và mật độ trung bình ($\delta = 28.44 > 20.88$), còn \textbf{\texttt{Frac-SpectACl} ($\alpha=0.25$)} dẫn đầu toàn bảng về F1 ($\mathbf{0.3356}$), NMI ($\mathbf{0.2495}$, $+19\%$ so với SpectACl) và ARI ($\mathbf{0.0788}$, gấp $2.1$ lần).
+    \item \textit{Chế độ thuần đặc trưng ($X \in \{0,1\}^{2708\times 1433}$):} Cả \texttt{SpectACl} ($\text{NMI}=0.009$), \texttt{SpectACl(N)} ($0.035$) lẫn DBSCAN ($0.002$) đều suy sụp trên vector túi từ nhị phân thưa 1\,433 chiều; riêng \textbf{\texttt{SNN-Split}} nâng NMI lên $0.147$ (gấp $16\times$ SpectACl gốc và $4.1\times$ SpectACl(N)), tiệm cận SC ($0.165$).
+    \item \textit{Chế độ hợp nhất ($W_{\mathrm{cite}} + 0.5 W_{\mathrm{snn}}(X)$):} Thử nghiệm này mang lại một bài học thực tiễn quan trọng: do đồ thị $W_{\mathrm{snn}}(X)$ dày hơn đồ thị trích dẫn rất nhiều (mật độ trung bình tăng từ $20.9$ lên $437.2$), trọng số cộng tuyến tính $0.5$ đã lấn át tín hiệu cạnh trích dẫn sạch, kéo NMI xuống $0.138$. Muốn hợp nhất hiệu quả hai nguồn đồ thị khác bậc mật độ, cần chuẩn hóa tổng bậc từng thành phần trước khi cộng.
 \end{itemize}
 
 \begin{table}[!t]
@@ -192,27 +204,25 @@ Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textb
 \textbf{Chế độ} & \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{NMI} & \textbf{ARI} \\
 \midrule
 \multirow{6}{*}{Đồ thị $W$}
- & SpectACl                 & 0.3567 & 0.3177 & 0.2263 & 0.0468 \\
- & SpectACl(N)              & 0.3010 & 0.2270 & 0.1466 & $-0.0004$ \\
- & SC                       & 0.2969 & 0.0700 & 0.0133 & $-0.0038$ \\
+ & SpectACl                 & 0.3464 & 0.2913 & 0.2095 & 0.0377 \\
+ & SpectACl(N)              & 0.3002 & 0.1810 & 0.1086 & $-0.0015$ \\
+ & SC                       & 0.3083 & 0.1069 & 0.0381 & 0.0030 \\
  & \textbf{Split-SpectACl}  & \textbf{0.3807} & 0.3238 & 0.2380 & 0.0479 \\
  & \textbf{Frac ($\alpha=0.25$)} & 0.3778 & \textbf{0.3356} & \textbf{0.2495} & \textbf{0.0788} \\
- & Power(N, $p=2.0$)        & 0.2999 & 0.2271 & 0.1547 & $-0.0014$ \\
+ & Power(N, $p=2.0$)        & 0.2917 & 0.2294 & 0.1558 & $-0.0035$ \\
 \midrule
-\multirow{4}{*}{Đặc trưng $X$}
- & SpectACl ($\epsilon$)    & 0.1917 & 0.1447 & 0.0087 & $-0.0033$ \\
- & SpectACl(N) ($k$-NN)     & 0.2795 & 0.1323 & 0.0249 & 0.0013 \\
- & SC ($k$-NN)              & 0.3767 & 0.3053 & 0.1672 & 0.0930 \\
- & \textbf{SNN-Split}       & 0.3035 & 0.2808 & 0.1451 & 0.0613 \\
+\multirow{5}{*}{Đặc trưng $X$}
+ & SpectACl ($\epsilon$)    & 0.2086 & 0.1492 & 0.0090 & 0.0008 \\
+ & SpectACl(N) ($k$-NN)     & 0.2939 & 0.1459 & 0.0354 & 0.0177 \\
+ & SC ($k$-NN)              & \textbf{0.3744} & \textbf{0.3037} & \textbf{0.1654} & \textbf{0.0916} \\
+ & DBSCAN                   & 0.3024 & 0.0739 & 0.0024 & 0.0011 \\
+ & \textbf{SNN-Split}       & 0.3061 & 0.2804 & 0.1469 & 0.0632 \\
 \midrule
-Hợp nhất & Hybrid ($\alpha=0.25$) & 0.2877 & 0.2756 & 0.1370 & 0.0527 \\
+\multirow{3}{*}{Hợp nhất}
+ & Hybrid ($\alpha=0.25$)   & \textbf{0.2862} & \textbf{0.2731} & \textbf{0.1383} & \textbf{0.0538} \\
+ & Hybrid Split ($p=1.5$)   & 0.2818 & 0.2604 & 0.1215 & 0.0535 \\
+ & Hybrid Power(N, $p=2.0$) & 0.2389 & 0.2237 & 0.1061 & 0.0342 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig11_cora_analysis.pdf}
-\caption{Đánh giá trên Cora Citation Network qua 3 chế độ biểu diễn (Đồ thị thuần túy, Đặc trưng văn bản, và Hợp nhất $W+X$).}
-\label{fig:fig11_cora}
-\end{figure*}

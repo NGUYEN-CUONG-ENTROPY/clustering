@@ -14,10 +14,10 @@
 \toprule
 \textbf{Tập dữ liệu} & \textbf{Nguồn công khai \& Tiền xử lý} & \textbf{SHA-256 (12 ký tự đầu)} \\
 \midrule
-Pulsar & UCI HTRU2 ($17{,}898 \times 8$), \texttt{StandardScaler} & \texttt{ba442c076dd2} \\
+Pulsar & UCI HTRU2 ($17{,}898 \times 8$; Bảng~1 của bài báo ghi $n=9$ do tính cả cột nhãn), \texttt{StandardScaler} & \texttt{ba442c076dd2} \\
 Sloan & SDSS DR14 ($10{,}000 \times 16$), bỏ \texttt{objid}, \texttt{StandardScaler} & \texttt{3194c88b7be7} \\
 MNIST (10k) & OpenML \texttt{mnist\_784} v1, phân tầng 10k từ 60k train, chia $255$ & OpenML cache \\
-SNAP & Stanford SNAP \texttt{email-Eu-core} ($1{,}005$, 16{,}064 cạnh vô hướng) & \texttt{4b47acdb8019} \\
+SNAP & Stanford SNAP \texttt{email-Eu-core} ($1{,}005$ nút, $25{,}571$ cạnh có hướng $\to$ $16{,}064$ cạnh vô hướng, bỏ khuyên) & \texttt{4b47acdb8019} \\
 Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1, phân tầng 10k, chia $255$ & OpenML cache \\
 Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW) & \texttt{b8ebed0fd45e} \\
 \bottomrule
@@ -35,11 +35,38 @@ Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW
 \textbf{Notebook} & \textbf{Nội dung chính} & \textbf{Seed} & \textbf{Nhóm W\&B} \\
 \midrule
 \texttt{01\_main} & Tái hiện Hình~1--6, Bảng~1--2, sai lệch & $0\text{--}4$, $42$ & \texttt{01\_main\_experiments} \\
-\texttt{02\_ablation} & 4 ablation: Split, $\alpha$/SNN, $p$/$d$, tổng hợp & $42$ & \texttt{02\_ablation\_study} \\
+\texttt{02\_ablation} & 5 ablation: Split, $\alpha$/SNN, $p$/$d$, tổng hợp, bộ nhớ theo $m$ (\texttt{psutil}) & $42$ & \texttt{02\_ablation\_study} \\
 \texttt{03\_new\_data} & Fashion-MNIST (10k) \& Cora (3 chế độ) & $42$ & \texttt{03\_new\_dataset} \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\begin{table}[!h]
+\centering
+\caption{Ablation 5: kích thước đồ thị, bộ nhớ đỉnh tăng thêm khi dựng đồ thị và tổng thời gian (dựng + \texttt{eigsh}, $d=50$) trên MNIST.}
+\label{tab:ab5}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Đồ thị $\epsilon$ (SpectACl)}} & \multicolumn{3}{c}{\textbf{10-NN chuẩn hóa}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+$m$ & nnz & MB & s & nnz & MB & s \\
+\midrule
+2\,500  & $4.0\cdot10^{5}$ & 13  & 0.9  & $3.6\cdot10^{4}$ & 6  & 0.5 \\
+5\,000  & $1.1\cdot10^{6}$ & 22  & 3.8  & $7.3\cdot10^{4}$ & 6  & 1.7 \\
+10\,000 & $3.0\cdot10^{6}$ & 110 & 14.0 & $1.5\cdot10^{5}$ & 6  & 5.4 \\
+20\,000 & $8.3\cdot10^{6}$ & 241 & 35.7 & $2.9\cdot10^{5}$ & 11 & 18.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!h]
+\centering
+\includegraphics[width=\textwidth]{figures/fig11_cora_analysis.pdf}
+\caption{Đánh giá trên Cora Citation Network qua 3 chế độ biểu diễn (Đồ thị thuần túy, Đặc trưng văn bản, và Hợp nhất $W+X$).}
+\label{fig:fig11_cora}
+\end{figure*}
 
 \section{Bảng Phân công Công việc Thành viên}
 \label{app:roles}

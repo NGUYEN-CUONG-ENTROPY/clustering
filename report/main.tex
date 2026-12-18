@@ -1,10 +1,12 @@
 \documentclass[conference]{IEEEtran}
 
-% Vietnamese Unicode support with IEEE Times-compatible font via XeTeX/Tectonic
+% Vietnamese Unicode support with an IEEE Times-compatible font via XeTeX/Tectonic.
+% TeX Gyre fonts ship with every TeX distribution (and Tectonic's bundle), so the
+% report compiles identically on Windows, Linux, macOS and Overleaf (XeLaTeX).
 \usepackage{fontspec}
-\setmainfont{Liberation Serif}
-\setsansfont{Liberation Sans}
-\setmonofont{Liberation Mono}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
