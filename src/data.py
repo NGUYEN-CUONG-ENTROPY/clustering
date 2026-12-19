@@ -306,7 +306,7 @@ def load_mnist(
     ----------
     data_dir : Path
         Cache directory for OpenML download.
-    n_samples : int, default=10000
+    n_samples : int, default=60000
         Number of images; 60000 (default) is the full training split of Table 1.
     random_state : int, default=42
         Random seed for deterministic stratified subsampling.

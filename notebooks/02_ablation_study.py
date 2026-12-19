@@ -730,23 +730,29 @@ def _(
         # CSR with float64 data and int32 indices: 12 bytes per stored entry
         _extrap[_graph] = {"exponent": float(_a), "nnz_60k": _nnz60, "csr_GB_60k": _nnz60 * 12 / 1024**3}
 
-    _fig12, _axes12 = plt.subplots(1, 2, figsize=(7.16, 2.4))
-    for _graph, _color, _label in [("epsilon", "#0072B2", r"đồ thị $\epsilon$ (SpectACl)"), ("knn", "#D55E00", r"10-NN chuẩn hóa (SpectACl(N))")]:
+    _fig12, _axes12 = plt.subplots(1, 2, figsize=(3.55, 1.72))
+    for _graph, _color, _label in [
+        ("epsilon", "#0072B2", r"$\epsilon$-graph (SpectACl)"),
+        ("knn", "#D55E00", r"10-NN (SpectACl(N))"),
+    ]:
         _sub = ab5_df[ab5_df["graph"] == _graph]
-        _axes12[0].loglog(_sub["m"], _sub["nnz"], marker="o", color=_color, label=_label)
-        _axes12[1].plot(_sub["m"], _sub["build_s"] + _sub["eig_s"], marker="o", color=_color, label=_label)
+        _axes12[0].loglog(_sub["m"], _sub["nnz"], marker="o", markersize=3.5, linewidth=1.3, color=_color, label=_label)
+        _axes12[1].plot(_sub["m"], _sub["build_s"] + _sub["eig_s"], marker="o", markersize=3.5, linewidth=1.3, color=_color, label=_label)
     _m_ticks = sorted(ab5_df["m"].unique())
     _axes12[0].minorticks_off()
     _axes12[0].set_xticks(_m_ticks)
-    _axes12[0].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks])
-    _axes12[0].set_xlabel("$m$")
-    _axes12[0].set_ylabel("Số phần tử khác 0 của $W$")
+    _axes12[0].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks], fontsize=7)
+    _axes12[0].tick_params(axis="y", labelsize=7)
+    _axes12[0].set_xlabel("$m$", fontsize=7.5)
+    _axes12[0].set_ylabel(r"Số phần tử khác 0 ($\mathrm{nnz}$)", fontsize=7.5)
     _axes12[1].set_xticks(_m_ticks)
-    _axes12[1].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks])
-    _axes12[1].set_xlabel("$m$")
-    _axes12[1].set_ylabel("Dựng đồ thị + eigsh (s)")
-    _axes12[1].legend(fontsize=7, loc="upper left")
-    _fig12.tight_layout()
+    _axes12[1].set_xticklabels([f"{_v / 1000:g}k" for _v in _m_ticks], fontsize=7)
+    _axes12[1].tick_params(axis="y", labelsize=7)
+    _axes12[1].set_xlabel("$m$", fontsize=7.5)
+    _axes12[1].set_ylabel("Dựng + eigsh (s)", fontsize=7.5)
+    _h12, _l12 = _axes12[0].get_legend_handles_labels()
+    _fig12.legend(_h12, _l12, loc="upper center", ncol=2, fontsize=6.8, frameon=True, bbox_to_anchor=(0.52, 1.02))
+    _fig12.tight_layout(rect=(0, 0, 1, 0.85), w_pad=0.8)
     save_figure(_fig12, FIG_DIR / "fig12_memory_scaling")
     plt.close(_fig12)
 
