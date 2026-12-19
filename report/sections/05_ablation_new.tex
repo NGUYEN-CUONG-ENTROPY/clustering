@@ -18,12 +18,12 @@ Kiểm chứng số trên \textit{two circles} xác nhận 100\% kết quả c�
 \label{fig:fig7_ab1}
 \end{figure*}
 
-\textbf{Ablation 2 — Tách bạch loại đồ thị ($\epsilon$, $k$-NN, SNN, Self-Tuning) $\times$ chuẩn hóa phân số $W_\alpha$:}
+\textbf{Ablation 2 — Tách bạch loại đồ thị ($\epsilon$, $k$-NN, SNN, Self-Tuning~\cite{zelnik2004selftuning}) $\times$ chuẩn hóa phân số $W_\alpha$:}
 Hình~\ref{fig:fig8_ab2} giải mã hoàn toàn sự phân kỳ chưa được phân tích trong Bảng~2 của bài báo gốc:
 \begin{itemize}
     \item Trên \textbf{Pulsar}, đồ thị SNN đạt $\text{NMI} \in [0.594, 0.637]$ ($\text{ACC} \approx 0.972, \text{ARI} \approx 0.792$) vượt trội trên mọi giá trị $\alpha$, trong khi $k$-NN đạt đỉnh tại $\alpha = 0.35$ ($\text{NMI}=0.631$) rồi tụt mạnh về $0.286$ tại $\alpha = 0.50$. Điều này chứng tỏ chuẩn hóa hoàn toàn ($\alpha=0.5$) quá mạnh tay với dữ liệu mất cân bằng, còn chuẩn hóa phân số ($\alpha \in [0.25, 0.35]$) giữ lại vừa đủ độ tương phản mật độ.
-    \item Trên \textbf{Sloan}, cả $\epsilon$-graph ($\alpha=0.35$: $\text{NMI}=0.2446$) lẫn $k$-NN ($\alpha=0.25$: $\text{NMI}=0.2384$) đều đạt đỉnh hình chuông ngược tại chuẩn hóa phân số và suy giảm mạnh tại $\alpha = 0.50$ ($0.0625$ và $0.1267$).
-    \item Trên \textbf{MNIST (10k)} và \textbf{SNAP}, đồ thị SNN luôn đứng đầu trên toàn miền $\alpha$ (MNIST: $\text{NMI}=0.696$ tại $\alpha=0.50$), còn trên đồ thị thuần túy SNAP, chuẩn hóa phân số $\alpha=0.35$ đạt đỉnh $\text{NMI}=0.579$, vượt cả $\alpha=0$ ($0.470$) lẫn $\alpha=0.5$ ($0.573$). Bộ chọn không giám sát $\alpha = \text{auto}$ theo Silhouette chọn đúng vùng tối ưu trên Pulsar ($\epsilon$: $0.478$, $k$-NN: $0.544$, SNN: $0.603$).
+    \item Trên \textbf{Sloan}, cả $\epsilon$-graph ($\alpha=0.35$: $\text{NMI}=0.2446$) lẫn $k$-NN ($\alpha=0.25$: $\text{NMI}=0.2384$) đều đạt đỉnh hình chuông ngược tại chuẩn hóa phân số và suy giảm mạnh tại $\alpha = 0.50$ ($0.0715$ và $0.1267$).
+    \item Trên \textbf{MNIST (10k)} và \textbf{SNAP}, đồ thị SNN luôn đứng đầu trên toàn miền $\alpha$ (MNIST: $\text{NMI}=0.696$ tại $\alpha=0.50$), còn trên đồ thị thuần túy SNAP, chuẩn hóa phân số $\alpha=0.35$ đạt đỉnh $\text{NMI}=0.579$, vượt cả $\alpha=0$ ($0.470$) lẫn $\alpha=0.5$ ($0.573$). Bộ chọn không giám sát $\alpha = \text{auto}$ theo Silhouette chọn đúng vùng tối ưu trên Pulsar ($\epsilon$: $0.480$, $k$-NN: $0.544$, SNN: $0.603$).
 \end{itemize}
 
 \begin{figure*}[!t]
@@ -52,7 +52,7 @@ Hình~\ref{fig:fig9_ab3} và Bảng~\ref{tab:ab3_dim} xác nhận chính xác c�
 \caption{Ablation 3: So sánh chọn chiều $d_{\mathrm{eff}}$ tự động và trọng số lũy thừa $p$.}
 \label{tab:ab3_dim}
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Tác vụ} & \textbf{Chiến lược} & $d_{\mathrm{eff}}$ & \textbf{ACC} & \textbf{F1} & \textbf{NMI} \\
@@ -79,7 +79,7 @@ Hình~\ref{fig:fig9_ab3} và Bảng~\ref{tab:ab3_dim} xác nhận chính xác c�
 \end{table}
 
 \textbf{Ablation 4 — Tổng hợp đối chiếu mô hình hợp nhất \texttt{SNN-Split} ($\alpha=0.25, p=1.0$):}
-Bảng~\ref{tab:ab4_summary} đối chiếu sáu biến thể trên toàn bộ 6 bài toán chuẩn. Kết quả nổi bật nhất là \textbf{một cấu hình cố định duy nhất \texttt{SNN-Split} ($\alpha=0.25, p=1.0$) vượt đồng thời cả \texttt{SpectACl} lẫn \texttt{SpectACl(N)} trên cả 6/6 tập dữ liệu về NMI và F1}, không cần tinh chỉnh riêng từng bộ dữ liệu, đồng thời chạy nhanh hơn gấp đôi so với \texttt{SpectACl} gốc trên Pulsar ($2.94$s vs. $5.94$s) và MNIST ($3.51$s vs. $7.21$s).
+Bảng~\ref{tab:ab4_summary} đối chiếu sáu biến thể trên toàn bộ 6 bài toán chuẩn. Kết quả nổi bật nhất là \textbf{một cấu hình cố định duy nhất \texttt{SNN-Split} ($\alpha=0.25, p=1.0$) vượt đồng thời cả \texttt{SpectACl} lẫn \texttt{SpectACl(N)} trên cả 6/6 tập dữ liệu về NMI và F1}, không cần tinh chỉnh riêng từng bộ dữ liệu, đồng thời chạy nhanh hơn đáng kể so với \texttt{SpectACl} gốc trên Pulsar ($4.03$s vs. $5.00$s) và MNIST ($5.56$s vs. $9.42$s).
 
 \begin{table*}[!t]
 \centering
@@ -92,43 +92,43 @@ Bảng~\ref{tab:ab4_summary} đối chiếu sáu biến thể trên toàn bộ 6
 \textbf{Dữ liệu} & \textbf{Biến thể} & \textbf{ACC} & \textbf{F1} & \textbf{NMI} & \textbf{ARI} & \textbf{Thời gian (s)} \\
 \midrule
 \multirow{3}{*}{Moons ($n=0.0$)}
- & SpectACl (gốc) & 0.5000 & 0.4955 & 0.0000 & $-0.0006$ & 0.47 \\
- & Split-SpectACl ($\epsilon, \alpha=0$) & 0.7013 & 0.6721 & 0.2764 & 0.1618 & 0.47 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & 0.35 \\
+ & SpectACl (gốc) & 0.5000 & 0.4955 & 0.0000 & $-0.0006$ & 0.16 \\
+ & Split-SpectACl ($\epsilon, \alpha=0$) & 0.7013 & 0.6721 & 0.2764 & 0.1618 & 0.17 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & \textbf{1.0000} & 0.11 \\
 \midrule
 \multirow{3}{*}{Circles ($n=0.1$)}
- & SpectACl (gốc) / SpectACl(N) & 0.9607 / 0.9960 & 0.9606 / 0.9960 & 0.7986 / 0.9624 & 0.8488 / 0.9841 & 0.44 / 0.41 \\
- & Frac-SpectACl ($\alpha=0.25$) & 0.9793 & 0.9793 & 0.8751 & 0.9190 & 0.45 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.9967} & \textbf{0.9967} & \textbf{0.9679} & \textbf{0.9867} & 0.40 \\
+ & SpectACl (gốc) / SpectACl(N) & 0.9607 / 0.9960 & 0.9606 / 0.9960 & 0.7986 / 0.9624 & 0.8488 / 0.9841 & 0.12 / 0.15 \\
+ & Frac-SpectACl ($\alpha=0.25$) & 0.9793 & 0.9793 & 0.8751 & 0.9190 & 0.13 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.9967} & \textbf{0.9967} & \textbf{0.9679} & \textbf{0.9867} & 0.15 \\
 \midrule
 \multirow{4}{*}{Pulsar}
- & SpectACl (gốc) & 0.6077 & 0.5169 & 0.1084 & 0.0448 & 5.94 \\
- & SpectACl(N) (gốc) & 0.8966 & 0.7616 & 0.2861 & 0.4579 & 2.92 \\
- & Frac-SpectACl ($\alpha=0.25$) & 0.7627 & 0.6347 & 0.1855 & 0.2045 & 6.42 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.9670} & \textbf{0.8827} & \textbf{0.6028} & \textbf{0.7367} & 2.94 \\
+ & SpectACl (gốc) & 0.6077 & 0.5169 & 0.1084 & 0.0448 & 5.00 \\
+ & SpectACl(N) (gốc) & 0.8966 & 0.7616 & 0.2861 & 0.4579 & 4.11 \\
+ & Frac-SpectACl ($\alpha=0.25$) & 0.7627 & 0.6347 & 0.1855 & 0.2045 & 6.33 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.9670} & \textbf{0.8827} & \textbf{0.6028} & \textbf{0.7367} & 4.03 \\
 \midrule
 \multirow{4}{*}{Sloan}
- & SpectACl (gốc) & 0.4747 & 0.4590 & 0.2198 & 0.0952 & 1.76 \\
- & SpectACl(N) (gốc) & 0.6440 & 0.4704 & 0.1267 & 0.1776 & 1.54 \\
- & Frac-SpectACl ($\alpha=0.25$) & 0.4536 & 0.4536 & 0.2247 & 0.0902 & 1.81 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.6898} & \textbf{0.5962} & \textbf{0.2599} & \textbf{0.2150} & 1.60 \\
+ & SpectACl (gốc) & 0.4747 & 0.4590 & 0.2198 & 0.0952 & 1.88 \\
+ & SpectACl(N) (gốc) & 0.6440 & 0.4704 & 0.1267 & 0.1776 & 2.31 \\
+ & Frac-SpectACl ($\alpha=0.25$) & 0.4536 & 0.4536 & 0.2247 & 0.0902 & 1.90 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.6898} & \textbf{0.5962} & \textbf{0.2599} & \textbf{0.2150} & 1.93 \\
 \midrule
 \multirow{4}{*}{MNIST (10k)}
- & SpectACl (gốc) & 0.3985 & 0.4043 & 0.3669 & 0.1559 & 7.21 \\
- & SpectACl(N) (gốc) & 0.6400 & 0.6237 & 0.6800 & 0.5043 & 3.94 \\
- & Frac-SpectACl ($\alpha=0.25$) & 0.4840 & 0.5031 & 0.4651 & 0.2899 & 5.65 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.6988} & \textbf{0.6789} & \textbf{0.7171} & \textbf{0.5728} & 3.51 \\
+ & SpectACl (gốc) & 0.3985 & 0.4043 & 0.3669 & 0.1559 & 9.42 \\
+ & SpectACl(N) (gốc) & 0.6400 & 0.6237 & 0.6800 & 0.5043 & 5.55 \\
+ & Frac-SpectACl ($\alpha=0.25$) & 0.4840 & 0.5031 & 0.4651 & 0.2899 & 9.53 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & \textbf{0.6988} & \textbf{0.6789} & \textbf{0.7171} & \textbf{0.5728} & 5.56 \\
 \midrule
 \multirow{4}{*}{SNAP}
- & SpectACl (gốc) & 0.3313 & 0.2752 & 0.4699 & 0.0945 & 0.34 \\
- & SpectACl(N) (gốc) & \textbf{0.4358} & 0.3546 & 0.5725 & \textbf{0.2144} & 0.39 \\
- & Split-SpectACl ($\alpha=0$) & 0.3920 & 0.3290 & 0.5248 & 0.0962 & 0.43 \\
- & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & 0.4149 & \textbf{0.3734} & \textbf{0.5777} & 0.1688 & 0.41 \\
+ & SpectACl (gốc) & 0.3313 & 0.2752 & 0.4699 & 0.0945 & 0.21 \\
+ & SpectACl(N) (gốc) & \textbf{0.4358} & 0.3546 & 0.5725 & \textbf{0.2144} & 0.18 \\
+ & Split-SpectACl ($\alpha=0$) & 0.3920 & 0.3290 & 0.5248 & 0.0962 & 1.63 \\
+ & \textbf{SNN-Split ($\alpha=0.25, p=1.0$)} & 0.4149 & \textbf{0.3734} & \textbf{0.5777} & 0.1688 & 0.26 \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsubsection{Ablation 5 -- Chi phí bộ nhớ và thời gian theo kích thước dữ liệu}
+\textbf{Ablation 5 — Chi phí bộ nhớ và thời gian theo kích thước dữ liệu:}
 Bài báo không nói gì về chi phí bộ nhớ của đồ thị $\epsilon$. Để định lượng nó, chúng tôi đo trên các tập con phân tầng của MNIST với $m \in \{2.5\text{k}, 5\text{k}, 10\text{k}, 20\text{k}\}$ số phần tử khác 0 của $W$, phần bộ nhớ tăng thêm lúc đỉnh (RSS của tiến trình, lấy mẫu mỗi 20~ms bằng \texttt{psutil}) và thời gian của hai bước: dựng đồ thị và \texttt{eigsh} với $d = 50$. \texttt{psutil} chỉ dùng để đo, không tham gia thuật toán. Kết quả ở Hình~\ref{fig:fig12_scaling} và Bảng~\ref{tab:ab5} (Phụ lục~\ref{app:repro}).
 
 Số cạnh của đồ thị 10-NN tăng tuyến tính (số mũ khớp $1.01$), còn của đồ thị $\epsilon$ tăng theo $m^{1.46}$: khi $m$ tăng, quy tắc 90\%/10 láng giềng chọn $\epsilon$ nhỏ hơn, nên $\mu$ giảm và số cạnh tăng chậm hơn $m^2$. Ngoại suy đến $m = 60{,}000$ cho khoảng $4.1 \cdot 10^{7}$ phần tử ($\approx 0.45$~GB ở dạng CSR), gấp khoảng 45 lần đồ thị 10-NN; khi chạy thật trên đủ 60k ảnh ở Mục~\ref{sec:exp_main}, đồ thị có $4.47 \cdot 10^{7}$ phần tử, lệch ngoại suy chưa tới $10\%$. Nếu đồ thị dày như $\mu = 0.05$ mà Bảng~1 của bài báo ghi cho MNIST thì con số là $1.8 \cdot 10^{8}$ phần tử ($\approx 2$~GB). Thời gian cũng cho thấy chi phí của SpectACl nằm chủ yếu ở bước dựng đồ thị $\epsilon$, không phải ở \texttt{eigsh}. Đây là cái giá về bộ nhớ của mục tiêu mật độ mà bài báo không thảo luận.
@@ -147,7 +147,7 @@ Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} (Phụ lụ
 \caption{Đánh giá trên bộ dữ liệu mới 1: Fashion-MNIST (10k, $r=10$).}
 \label{tab:fmnist}
 \renewcommand{\arraystretch}{1.12}
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{NMI} & \textbf{ARI} & \textbf{Sil.} & \textbf{DBI} \\
@@ -166,7 +166,7 @@ Power-SpectACl(N, $p=1.5$) & 0.4712 & 0.4616 & 0.5684 & 0.3149 & 0.055 & 2.44 \\
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig10_fashion_mnist_analysis.pdf}
+\includegraphics[width=0.94\textwidth]{figures/fig10_fashion_mnist_analysis.pdf}
 \caption{Đánh giá trên Fashion-MNIST (10k): (a) So sánh ACC, NMI và ARI giữa các thuật toán; (b) Ma trận đối khớp cụm Hungarian của biến thể SNN-Split cho thấy khả năng tách rõ quần dài, giày dép và túi xách, trong khi độ chồng lấn chủ yếu rơi vào nhóm áo (\textit{Pullover/Coat/Shirt}).}
 \label{fig:fig10_fmnist}
 \end{figure*}
@@ -174,7 +174,7 @@ Power-SpectACl(N, $p=1.5$) & 0.4712 & 0.4616 & 0.5684 & 0.3149 & 0.055 & 2.44 \\
 \textbf{2) Kết quả và phân tích cấu trúc đồ thị trên Cora Citation Network:}
 Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textbf{$78$ thành phần liên thông} (thành phần lớn nhất chiếm $91.77\%$ với $2{,}485$ nút, kèm $77$ đảo trích dẫn nhỏ, bậc trung bình $3.90$, bậc cực đại $168$). Đặc trưng cấu trúc này tạo ra sự phân hóa sắc nét ở Bảng~\ref{tab:cora} (biểu đồ tương ứng ở Hình~\ref{fig:fig11_cora}, Phụ lục~\ref{app:repro}):
 \begin{itemize}
-    \item \textit{Chế độ thuần đồ thị ($W_{\mathrm{cite}}$):} \texttt{SC} sụp đổ ($\text{NMI}=0.038, \text{ARI}=0.003$) vì toàn bộ 7 vector riêng trị riêng $0$ bị chiếm dụng bởi các thành phần liên thông rời rạc nhỏ! \texttt{SpectACl(N)} cũng suy giảm mạnh ($\text{NMI}=0.109$) do chuẩn hóa bậc đẩy trị riêng của mọi đảo nhỏ lên bằng $1.0$. Ngược lại, \texttt{SpectACl} chưa chuẩn hóa ($\text{NMI}=0.210$) kháng tốt các đảo nhỏ nhờ mật độ lõi cao, và hai mở rộng của nhóm đạt thành tích tốt nhất: \textbf{\texttt{Split-SpectACl}} dẫn đầu về ACC ($\mathbf{0.3807}$) và mật độ trung bình ($\delta = 28.44 > 20.88$), còn \textbf{\texttt{Frac-SpectACl} ($\alpha=0.25$)} dẫn đầu toàn bảng về F1 ($\mathbf{0.3356}$), NMI ($\mathbf{0.2495}$, $+19\%$ so với SpectACl) và ARI ($\mathbf{0.0788}$, gấp $2.1$ lần).
+    \item \textit{Chế độ thuần đồ thị ($W_{\mathrm{cite}}$):} \texttt{SC} sụp đổ ($\text{NMI}=0.038, \text{ARI}=0.003$) vì toàn bộ 7 vector riêng trị riêng $0$ bị chiếm dụng bởi các thành phần liên thông rời rạc nhỏ! \texttt{SpectACl(N)} cũng suy giảm mạnh ($\text{NMI}=0.109$) do chuẩn hóa bậc đẩy trị riêng của mọi đảo nhỏ lên bằng $1.0$. Ngược lại, \texttt{SpectACl} chưa chuẩn hóa ($\text{NMI}=0.2095$) kháng tốt các đảo nhỏ nhờ mật độ lõi cao, và hai mở rộng của nhóm đạt thành tích tốt nhất: \textbf{\texttt{Split-SpectACl}} dẫn đầu về ACC ($\mathbf{0.3807}$) và mật độ trung bình ($\delta = 28.44 > 20.88$), còn \textbf{\texttt{Frac-SpectACl} ($\alpha=0.25$)} dẫn đầu toàn bảng về F1 ($\mathbf{0.3356}$), NMI ($\mathbf{0.2495}$, $+19\%$ so với SpectACl) và ARI ($\mathbf{0.0788}$, gấp $2.1$ lần).
     \item \textit{Chế độ thuần đặc trưng ($X \in \{0,1\}^{2708\times 1433}$):} Cả \texttt{SpectACl} ($\text{NMI}=0.009$), \texttt{SpectACl(N)} ($0.035$) lẫn DBSCAN ($0.002$) đều suy sụp trên vector túi từ nhị phân thưa 1\,433 chiều; riêng \textbf{\texttt{SNN-Split}} nâng NMI lên $0.147$ (gấp $16\times$ SpectACl gốc và $4.1\times$ SpectACl(N)), tiệm cận SC ($0.165$).
     \item \textit{Chế độ hợp nhất ($W_{\mathrm{cite}} + 0.5 W_{\mathrm{snn}}(X)$):} Thử nghiệm này mang lại một bài học thực tiễn quan trọng: do đồ thị $W_{\mathrm{snn}}(X)$ dày hơn đồ thị trích dẫn rất nhiều (mật độ trung bình tăng từ $20.9$ lên $437.2$), trọng số cộng tuyến tính $0.5$ đã lấn át tín hiệu cạnh trích dẫn sạch, kéo NMI xuống $0.138$. Muốn hợp nhất hiệu quả hai nguồn đồ thị khác bậc mật độ, cần chuẩn hóa tổng bậc từng thành phần trước khi cộng.
 \end{itemize}
@@ -184,7 +184,7 @@ Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textb
 \caption{Đánh giá trên bộ dữ liệu mới 2: Cora Citation Network ($m=2{,}708, r=7$).}
 \label{tab:cora}
 \renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2.3pt}
 \begin{tabular}{@{}llcccc@{}}
 \toprule
 \textbf{Chế độ} & \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{NMI} & \textbf{ARI} \\

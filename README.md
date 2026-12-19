@@ -10,8 +10,8 @@
 
 | Member | Student ID (MSSV) | Share | Owned Deliverables |
 |---|---:|:---:|---|
-| **Nguyễn Tiến Cường** | `24127337` | 50% | From-scratch core `src/model.py` (`SpectACl`, `SpectACl(N)`, `RSC`) & `src/metrics.py`; Notebook `01_main_experiments.py` (synthetic Figs. 1–5, real-world Tables 1–2 & Fig. 6, discrepancy analysis); IEEE LaTeX template setup & TikZ architecture diagram; Report Abstract, Sections I–III, and Section V-A; W&B main-experiment tracking & cross-review. |
-| **Phạm Trần Anh Quân** | `24127226` | 50% | Data loaders `src/data.py`, extension models `src/model_extensions.py` (`Split-SpectACl`, fractional normalization $W_\alpha$, SNN/self-tuning graphs, diffusion power weighting $|\lambda_k|^p$, adaptive $d$), and `src/utils.py`; Notebooks `02_ablation_study.py` & `03_new_dataset.py` (Fashion-MNIST 10k & Cora); Report Section IV (Critical Analysis & Theorem 1 proof), Sections V-B, V-C, VI, and Appendix; W&B ablation/new-dataset tracking & cross-review. |
+| **Nguyễn Tiến Cường** | `24127337` | 50% | From-scratch core `src/model.py` (`SpectACl`, `SpectACl(N)`, `RSC`) & `src/metrics.py`; Notebook `01_main_experiments.py` (synthetic Figs. 1–5, real-world Tables 1–2 & Fig. 6, discrepancy analysis); IEEE LaTeX template setup & TikZ architecture diagram; Report Abstract, Sections I–II, and Section IV; W&B main-experiment tracking & cross-review. |
+| **Phạm Trần Anh Quân** | `24127226` | 50% | Data loaders `src/data.py`, extension models `src/model_extensions.py` (`Split-SpectACl`, fractional normalization $W_\alpha$, SNN/self-tuning graphs, diffusion power weighting $|\lambda_k|^p$, adaptive $d$), and `src/utils.py`; Notebooks `02_ablation_study.py` & `03_new_dataset.py` (Fashion-MNIST 10k & Cora); Report Section III (Critical Analysis & Theorem 1 proof), Sections V-A, V-B, VI, and Appendix; W&B ablation/new-dataset tracking & cross-review. |
 
 ---
 

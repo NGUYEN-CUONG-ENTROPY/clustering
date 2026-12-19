@@ -124,7 +124,7 @@ def _(mo):
     mo.md(r"""
     ## Phần 3A — Bộ dữ liệu Mới 1: Fashion-MNIST (10k)
 
-    Đánh giá 7 phương pháp (`SpectACl`, `SpectACl(N)`, `SC`, `DBSCAN`, `RSC`, `Split-SpectACl(N)`, `SNN-Split (a=0.25, p=1.0)`) với đầy đủ 6 độ đo (**ACC, F1, NMI, ARI, Silhouette, DBI**) và phân tích định tính ma trận nhầm lẫn + hình ảnh đại diện cụm.
+    Đánh giá 8 phương pháp (`SpectACl`, `SpectACl(N)`, `SC`, `DBSCAN`, `RSC`, `Split-SpectACl(N)`, `Power-SpectACl(N, p=1.5)`, `SNN-Split (a=0.25, p=1.0)`) với đầy đủ 7 độ đo (**ACC, F1, NMI, ARI, Silhouette, DBI, CHI**) và phân tích định tính ma trận nhầm lẫn + hình ảnh đại diện cụm.
     """)
 
 

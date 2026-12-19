@@ -1,7 +1,7 @@
 \section{Tái hiện Thực nghiệm Chính và Phân tích Sai lệch}
 \label{sec:exp_main}
 
-Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt từ đầu bằng Python~3.13.5 (chỉ dùng \texttt{numpy}, \texttt{scipy} và \texttt{scikit-learn}; \texttt{psutil} chỉ dùng để đo bộ nhớ trong Ablation~5) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế với đúng kích thước ở Bảng~1 của bài báo (Pulsar, Sloan, đủ $60{,}000$ ảnh MNIST và SNAP). Trên máy thực nghiệm (Intel i5-6200U, 10~GB RAM, không GPU), đồ thị $\epsilon$ của MNIST 60k có $4.5 \cdot 10^7$ phần tử khác 0 và SpectACl dùng tối đa khoảng $0.7$~GB RAM (đo bằng \texttt{psutil}). Riêng SC trên MNIST 60k dùng bộ giải \texttt{lobpcg} thay cho \texttt{arpack}: chế độ \textit{shift-invert} của \texttt{arpack} phải phân rã ma trận Laplace $60{,}000 \times 60{,}000$, tốn hơn 3~GB RAM và hơn 20 phút. Trên Sloan, hai bộ giải cho cùng NMI ($0.2249$). Chúng tôi báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure, NMI, ARI}) và độ đo nội tại (\textbf{Silhouette, DBI}).
+Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt từ đầu bằng Python~3.13.5 (chỉ dùng \texttt{numpy}, \texttt{scipy} và \texttt{scikit-learn}; \texttt{psutil} chỉ dùng để đo bộ nhớ trong Ablation~5) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế với đúng kích thước ở Bảng~1 của bài báo (Pulsar, Sloan, đủ $60{,}000$ ảnh MNIST và SNAP). Trên máy thực nghiệm (Intel i5-6200U, 10~GB RAM, không GPU), đồ thị $\epsilon$ của MNIST 60k có $4.5 \cdot 10^7$ phần tử khác 0 và SpectACl dùng tối đa khoảng $0.7$~GB RAM (đo bằng \texttt{psutil}). Riêng SC trên MNIST 60k dùng bộ giải \texttt{lobpcg} thay cho \texttt{arpack}: chế độ \textit{shift-invert} của \texttt{arpack} phải phân rã ma trận Laplace $60{,}000 \times 60{,}000$, tốn hơn 3~GB RAM và hơn 20 phút. Trên Sloan, hai bộ giải cho cùng NMI ($0.2249$). Chúng tôi báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure} qua ghép cặp Hungarian~\cite{kuhn1955hungarian}, \textbf{NMI, ARI}, kèm \textbf{AMI}) và độ đo nội tại (\textbf{Silhouette, DBI, CHI}).
 
 \subsection{Thực nghiệm trên dữ liệu tổng hợp (Hình~1--5)}
 
@@ -87,7 +87,7 @@ Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo �
 
 \subsection{Thực nghiệm trên dữ liệu thực tế (Bảng~1, Bảng~2 \& Hình~6)}
 
-Bảng~\ref{tab:real_stats} tóm tắt đặc trưng của bốn bộ dữ liệu thực tế sau khi tải tự động và chuẩn hóa. Bảng~\ref{tab:real_repro} đối chiếu trực tiếp kết quả tái hiện của nhóm với NMI báo cáo trong Bảng~2 của bài báo gốc cùng \textbf{độ lệch tương đối} $\Delta_{\mathrm{rel}} = \frac{\mathrm{NMI}_{\text{nhóm}} - \mathrm{NMI}_{\text{bài báo}}}{\mathrm{NMI}_{\text{bài báo}}} \times 100\%$, kèm các độ đo bổ sung ACC, Macro F1, ARI và thời gian chạy.
+Bảng~\ref{tab:real_stats} tóm tắt đặc trưng của bốn bộ dữ liệu thực tế sau khi tải tự động và chuẩn hóa. Bảng~\ref{tab:real_repro} đối chiếu trực tiếp kết quả tái hiện của nhóm với NMI báo cáo trong Bảng~2 của bài báo gốc cùng \textbf{độ lệch tương đối} $\Delta_{\mathrm{rel}} = \frac{\mathrm{NMI}_{\text{nhóm}} - \mathrm{NMI}_{\text{bài báo}}}{\mathrm{NMI}_{\text{bài báo}}} \times 100\%$, kèm các độ đo bổ sung ACC, Macro F1, ARI, AMI và thời gian chạy.
 
 \begin{table}[!t]
 \centering
@@ -164,7 +164,7 @@ Bài báo không công bố cách tiền xử lý Pulsar/Sloan, cách dựng đ�
 \label{tab:disc}
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
 \textbf{Dữ liệu} & \textbf{Thiết lập} & $\mu$ & \textbf{SpA} & \textbf{SpA(N)} & \textbf{SC} & \textbf{DBSCAN} \\
 \midrule
