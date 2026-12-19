@@ -20,13 +20,13 @@
 **Public W&B Project:** [forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (all runs; W&B is now hosted on CoreWeave Forge)
 > Each result row is one W&B run. To see one notebook's runs, open the project table and use **Group → Group** (or filter `Group = <name>`) with the group name from the last column.
 >
-> **TODO before submission:** replace the Molab placeholders below with the real public links.
+> Molab links open a public read-only view of each notebook straight from this repository; **Fork this notebook and run** on that page runs it in the cloud.
 
 | Notebook | Description | Owner | Molab Public Link | W&B Experiment Group |
 |---|---|---|---|---|
-| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, MNIST 10k subset, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`01_main_experiments`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `01_main_experiments`) |
-| [notebooks/02_ablation_study.py](notebooks/02_ablation_study.py) | 5 custom ablations: Split vs. Abs vs. Signed (`LA`/`LM`), Graph $\times$ $\alpha$ + SNN, power weighting $p$ & adaptive $d$, unified comparison, memory/runtime scaling with `psutil` | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`02_ablation_study`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `02_ablation_study`) |
-| [notebooks/03_new_dataset.py](notebooks/03_new_dataset.py) | Unseen dataset generalization on Fashion-MNIST (10k) and Cora Citation Network (graph-only, feature-only, hybrid) | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`03_new_dataset`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `03_new_dataset`) |
+| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, MNIST 10k subset, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | [Molab: 01_main_experiments](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/01_main_experiments.py) | [`01_main_experiments`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `01_main_experiments`) |
+| [notebooks/02_ablation_study.py](notebooks/02_ablation_study.py) | 5 custom ablations: Split vs. Abs vs. Signed (`LA`/`LM`), Graph $\times$ $\alpha$ + SNN, power weighting $p$ & adaptive $d$, unified comparison, memory/runtime scaling with `psutil` | Phạm Trần Anh Quân | [Molab: 02_ablation_study](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/02_ablation_study.py) | [`02_ablation_study`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `02_ablation_study`) |
+| [notebooks/03_new_dataset.py](notebooks/03_new_dataset.py) | Unseen dataset generalization on Fashion-MNIST (10k) and Cora Citation Network (graph-only, feature-only, hybrid) | Phạm Trần Anh Quân | [Molab: 03_new_dataset](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/03_new_dataset.py) | [`03_new_dataset`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `03_new_dataset`) |
 
 ---
 
@@ -148,7 +148,7 @@ $env:WANDB_MODE = "online"; $env:WANDB_PROJECT = "spectacl-clustering-repro"
 ```
 
 ### Molab
-Upload each notebook to [molab.marimo.io](https://molab.marimo.io), run it from a clean state, publish it, and paste the public link in Section 2.
+Any notebook in this public repository opens on Molab at `https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/<notebook>.py` (links in Section 2).
 
 ### Build `Report.pdf`
 The report uses XeTeX (`fontspec`) with the TeX Gyre fonts, which ship with every TeX distribution, so it builds the same way on Windows, Linux, macOS and Overleaf (choose the XeLaTeX compiler there). With [Tectonic](https://tectonic-typesetting.github.io) (0.17.0 used here):
