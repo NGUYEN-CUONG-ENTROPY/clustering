@@ -75,7 +75,7 @@ Hình~\ref{fig:pipeline} trình bày sơ đồ kiến trúc tổng thể và lu�
     graph/.style={box, fill=orange!10, text width=2.9cm},
     spec/.style={box, fill=teal!10, text width=2.7cm},
     proj/.style={box, fill=purple!10, text width=3.1cm},
-    ext/.style={box, draw=green!55!black, dashed, fill=green!8, text width=3.1cm},
+    ext/.style={box, draw=green!55!black, dashed, fill=green!8, text width=4.5cm},
     outbox/.style={box, fill=gray!12, text width=2.2cm},
     arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!80}
 ]
@@ -85,7 +85,7 @@ Hình~\ref{fig:pipeline} trình bày sơ đồ kiến trúc tổng thể và lu�
 \node[proj, right=of eig] (proj) {\textbf{3. Phép chiếu không âm}\\$U_{jk} = |V^{(d)}_{jk}|\,|\lambda_k|^{1/2}$\\($U \in \mathbb{R}_+^{m \times d}$)};
 \node[outbox, right=of proj] (km) {\textbf{4. Hậu xử lý}\\$k$-means ($r$ cụm)\\$\Rightarrow Y \in \mathbb{1}^{m \times r}$};
 
-\node[ext, below=0.65cm of proj] (split) {\textbf{Mở rộng đề xuất (Phần IV--V)}\\$W_\alpha = D_{\mathrm{deg}}^{-\alpha}WD_{\mathrm{deg}}^{-\alpha}$ / SNN\\$S = [V^+\Lambda_+^p,\; V^-\Lambda_+^p] \in \mathbb{R}_+^{m\times 2d_+}$};
+\node[ext, below=0.65cm of proj] (split) {\textbf{Mở rộng đề xuất (Mục III \& V)}\\$W_\alpha = D_{\mathrm{deg}}^{-\alpha}WD_{\mathrm{deg}}^{-\alpha}$ / SNN\\$S = [V^+\Lambda_+^p,\; V^-\Lambda_+^p] \in \mathbb{R}_+^{m\times 2d_+}$};
 
 \draw[arr] (data) -- (adj);
 \draw[arr] (adj) -- (eig);

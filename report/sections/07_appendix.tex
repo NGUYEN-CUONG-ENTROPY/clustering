@@ -2,9 +2,9 @@
 \section{Siêu tham số, Mã kiểm tra Dữ liệu và Ánh xạ Thực nghiệm W\&B}
 \label{app:repro}
 
-Để đảm bảo khả năng tái lập tuyệt đối (\textit{reproducibility}) toàn bộ kết quả trong báo cáo, Bảng~\ref{tab:app_datasets} liệt kê nguồn gốc, phiên bản, bước tiền xử lý và mã kiểm tra toàn vẹn \texttt{SHA-256} của các tập dữ liệu tải tự động qua \texttt{src/data.py}. Bảng~\ref{tab:app_wandb} ánh xạ từng nhóm thực nghiệm với notebook \texttt{marimo} tương ứng và tiền tố tên phiên chạy (\textit{run name}) trên nền tảng Weights \& Biases (W\&B).
+Để đảm bảo khả năng tái lập tuyệt đối (\textit{reproducibility}) toàn bộ kết quả trong báo cáo, Bảng~\ref{tab:app_datasets} liệt kê nguồn gốc, phiên bản, bước tiền xử lý và mã kiểm tra toàn vẹn \texttt{SHA-256} của các tập dữ liệu tải tự động qua \texttt{src/data.py}. Bảng~\ref{tab:app_wandb} ánh xạ từng nhóm thực nghiệm với notebook \texttt{marimo} tương ứng và tên nhóm phiên chạy (\textit{group}) trên nền tảng Weights \& Biases (W\&B). Bảng~\ref{tab:ab5} trình bày chi tiết số liệu bộ nhớ và thời gian đo bằng \texttt{psutil} cho Ablation~5, và Hình~\ref{fig:fig11_cora} trực quan hóa kết quả so sánh trên ba chế độ của mạng trích dẫn Cora.
 
-\begin{table}[!h]
+\begin{table}[!t]
 \centering
 \caption{Nguồn gốc, tiền xử lý và mã kiểm tra SHA-256 các bộ dữ liệu.}
 \label{tab:app_datasets}
@@ -16,15 +16,15 @@
 \midrule
 Pulsar & UCI HTRU2 ($17{,}898 \times 8$; Bảng~1 của bài báo ghi $n=9$ do tính cả cột nhãn), \texttt{StandardScaler} & \texttt{ba442c076dd2} \\
 Sloan & SDSS DR14 ($10{,}000 \times 16$), bỏ \texttt{objid}, \texttt{StandardScaler} & \texttt{3194c88b7be7} \\
-MNIST (10k) & OpenML \texttt{mnist\_784} v1, phân tầng 10k từ 60k train, chia $255$ & OpenML cache \\
+MNIST (10k) & OpenML \texttt{mnist\_784} v1 (tệp 52667), phân tầng 10k từ 60k train, chia $255$ & \texttt{fcf696ea1598} \\
 SNAP & Stanford SNAP \texttt{email-Eu-core} ($1{,}005$ nút, $25{,}571$ cạnh có hướng $\to$ $16{,}064$ cạnh vô hướng, bỏ khuyên) & \texttt{4b47acdb8019} \\
-Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1, phân tầng 10k, chia $255$ & OpenML cache \\
+Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1 (tệp 18238735), phân tầng 10k, chia $255$ & \texttt{1fc4653bb2c1} \\
 Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW) & \texttt{b8ebed0fd45e} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\begin{table}[!h]
+\begin{table}[!t]
 \centering
 \caption{Cấu hình hạt giống ngẫu nhiên và ánh xạ nhóm phiên chạy W\&B.}
 \label{tab:app_wandb}
@@ -41,7 +41,7 @@ Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW
 \end{tabularx}
 \end{table}
 
-\begin{table}[!h]
+\begin{table}[!t]
 \centering
 \caption{Ablation 5: kích thước đồ thị, bộ nhớ đỉnh tăng thêm khi dựng đồ thị và tổng thời gian (dựng + \texttt{eigsh}, $d=50$) trên MNIST.}
 \label{tab:ab5}
@@ -53,26 +53,28 @@ Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
 $m$ & nnz & MB & s & nnz & MB & s \\
 \midrule
-2\,500  & $4.0\cdot10^{5}$ & 13  & 0.9  & $3.6\cdot10^{4}$ & 6  & 0.5 \\
-5\,000  & $1.1\cdot10^{6}$ & 22  & 3.8  & $7.3\cdot10^{4}$ & 6  & 1.7 \\
-10\,000 & $3.0\cdot10^{6}$ & 110 & 14.0 & $1.5\cdot10^{5}$ & 6  & 5.4 \\
-20\,000 & $8.3\cdot10^{6}$ & 241 & 35.7 & $2.9\cdot10^{5}$ & 11 & 18.9 \\
+2\,500  & $4.0\cdot10^{5}$ & 12  & 1.5  & $3.6\cdot10^{4}$ & 6  & 1.1 \\
+5\,000  & $1.1\cdot10^{6}$ & 31  & 2.9  & $7.3\cdot10^{4}$ & 6  & 1.6 \\
+10\,000 & $3.0\cdot10^{6}$ & 110 & 9.6  & $1.5\cdot10^{5}$ & 6  & 5.1 \\
+20\,000 & $8.3\cdot10^{6}$ & 282 & 35.9 & $2.9\cdot10^{5}$ & 12 & 22.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure*}[!h]
+\begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig11_cora_analysis.pdf}
+\includegraphics[width=0.95\textwidth]{figures/fig11_cora_analysis.pdf}
 \caption{Đánh giá trên Cora Citation Network qua 3 chế độ biểu diễn (Đồ thị thuần túy, Đặc trưng văn bản, và Hợp nhất $W+X$).}
 \label{fig:fig11_cora}
 \end{figure*}
+
+\newpage\mbox{}\newpage
 
 \section{Bảng Phân công Công việc Thành viên}
 \label{app:roles}
 
 Toàn bộ đồ án được phân chia đồng đều (50\%/50\%) theo cấu trúc mô-đun độc lập giữa hai thành viên và được kiểm tra chéo đầy đủ trước khi nộp:
 \begin{itemize}
-    \item \textbf{Nguyễn Tiến Cường (MSSV: 24127337 -- 50\%):} Cài đặt từ đầu \texttt{src/model.py} (SpectACl, SpectACl(N), RSC) và \texttt{src/metrics.py}; xây dựng và chạy notebook \texttt{01\_main\_experiments.py}; thiết lập khung \LaTeX{} IEEEtran, sơ đồ TikZ; viết Tóm tắt, Mục~I (Giới thiệu), Mục~II--III (Phương pháp), và Mục~V-A (Tái hiện chính \& phân tích sai lệch).
-    \item \textbf{Phạm Trần Anh Quân (MSSV: 24127226 -- 50\%):} Cài đặt \texttt{src/data.py}, \texttt{src/model\_extensions.py} (Split-SpectACl, SNN, chuẩn hóa phân số $W_\alpha$, khuếch tán lũy thừa $p$, chọn $d$ tự động) và \texttt{src/utils.py}; xây dựng và chạy notebook \texttt{02\_ablation\_study.py} và \texttt{03\_new\_dataset.py}; viết Mục~IV (Phân tích phê bình \& chứng minh Định lý~\ref{thm:split}), Mục~V-B (Ablation), Mục~V-C (Dữ liệu mới), Mục~VI (Kết luận) và Phụ lục.
+    \item \textbf{Nguyễn Tiến Cường (MSSV: 24127337 -- 50\%):} Cài đặt từ đầu \texttt{src/model.py} (SpectACl, SpectACl(N), RSC) và \texttt{src/metrics.py}; xây dựng và chạy notebook \texttt{01\_main\_experiments.py}; thiết lập khung \LaTeX{} IEEEtran, sơ đồ TikZ; viết Tóm tắt, Mục~I (Giới thiệu), Mục~II (Cơ sở toán học \& phương pháp), và Mục~IV (Tái hiện thực nghiệm chính \& phân tích sai lệch).
+    \item \textbf{Phạm Trần Anh Quân (MSSV: 24127226 -- 50\%):} Cài đặt \texttt{src/data.py}, \texttt{src/model\_extensions.py} (Split-SpectACl, SNN, chuẩn hóa phân số $W_\alpha$, khuếch tán lũy thừa $p$, chọn $d$ tự động) và \texttt{src/utils.py}; xây dựng và chạy notebook \texttt{02\_ablation\_study.py} và \texttt{03\_new\_dataset.py}; viết Mục~III (Phân tích phê bình \& chứng minh Định lý~\ref{thm:split}), Mục~V-A (Nghiên cứu khảo sát thành phần), Mục~V-B (Đánh giá trên dữ liệu mới), Mục~VI (Kết luận) và Phụ lục.
 \end{itemize}

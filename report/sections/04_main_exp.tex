@@ -1,7 +1,7 @@
 \section{Tái hiện Thực nghiệm Chính và Phân tích Sai lệch}
 \label{sec:exp_main}
 
-Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt từ đầu bằng Python~3.13.5 (chỉ dùng \texttt{numpy}, \texttt{scipy} và \texttt{scikit-learn}; \texttt{psutil} chỉ dùng để đo bộ nhớ trong Ablation~5) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế (Pulsar, Sloan, SNAP toàn phần và tập con phân tầng 10k của MNIST). Bài báo dùng đủ 60k ảnh MNIST. Máy thực nghiệm (Intel i5-6200U, 10~GB RAM) chỉ còn $1.6$--$2.3$~GB RAM trống, trong khi đồ thị $\epsilon$ 60k cần khoảng $0.45$~GB theo quy tắc $\epsilon$ của chúng tôi và khoảng $2$~GB nếu dày như $\mu = 0.05$ của Bảng~1 (ngoại suy ở Ablation~5, Mục~\ref{sec:ablation_new}), chưa kể bộ nhớ của DBSCAN và RSC. Vì vậy chúng tôi dùng tập con 10k, đồng thời báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure, NMI, ARI}) và độ đo nội tại (\textbf{Silhouette, DBI}).
+Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo được nhóm cài đặt từ đầu bằng Python~3.13.5 (chỉ dùng \texttt{numpy}, \texttt{scipy} và \texttt{scikit-learn}; \texttt{psutil} chỉ dùng để đo bộ nhớ trong Ablation~5) trong các mô-đun \texttt{src/model.py}, \texttt{src/metrics.py}, \texttt{src/data.py} và thực thi độc lập từ trạng thái sạch trong notebook \texttt{marimo} \texttt{01\_main\_experiments.py} với hạt giống cố định (\texttt{seed=42} và đa hạt giống $0\text{--}4$). Theo phạm vi cốt lõi (\textit{Core Scope}), chúng tôi tái hiện toàn bộ thực nghiệm tổng hợp (Hình~1--5) cùng bốn bộ dữ liệu thực tế (Pulsar, Sloan, SNAP toàn phần và tập con phân tầng 10k của MNIST). Bài báo dùng đủ 60k ảnh MNIST. Máy thực nghiệm (Intel i5-6200U, 10~GB RAM) chỉ còn $1.6$--$2.3$~GB RAM trống, trong khi đồ thị $\epsilon$ 60k cần khoảng $0.45$~GB theo quy tắc $\epsilon$ của chúng tôi và khoảng $2$~GB nếu dày như $\mu = 0.05$ của Bảng~1 (ngoại suy ở Ablation~5, Mục~\ref{sec:ablation_new}), chưa kể bộ nhớ của DBSCAN và RSC. Vì vậy chúng tôi dùng tập con 10k, đồng thời báo cáo đầy đủ bốn độ đo có nhãn (\textbf{ACC, Macro F-measure} qua ghép cặp Hungarian~\cite{kuhn1955hungarian}, \textbf{NMI, ARI}, kèm \textbf{AMI}) và độ đo nội tại (\textbf{Silhouette, DBI, CHI}).
 
 \subsection{Thực nghiệm trên dữ liệu tổng hợp (Hình~1--5)}
 
@@ -87,7 +87,7 @@ Toàn bộ thuật toán SpectACl, SpectACl(N), RSC và hệ thống độ đo �
 
 \subsection{Thực nghiệm trên dữ liệu thực tế (Bảng~1, Bảng~2 \& Hình~6)}
 
-Bảng~\ref{tab:real_stats} tóm tắt đặc trưng của bốn bộ dữ liệu thực tế sau khi tải tự động và chuẩn hóa. Bảng~\ref{tab:real_repro} đối chiếu trực tiếp kết quả tái hiện của nhóm với NMI báo cáo trong Bảng~2 của bài báo gốc cùng \textbf{độ lệch tương đối} $\Delta_{\mathrm{rel}} = \frac{\mathrm{NMI}_{\text{nhóm}} - \mathrm{NMI}_{\text{bài báo}}}{\mathrm{NMI}_{\text{bài báo}}} \times 100\%$, kèm các độ đo bổ sung ACC, Macro F1, ARI và thời gian chạy.
+Bảng~\ref{tab:real_stats} tóm tắt đặc trưng của bốn bộ dữ liệu thực tế sau khi tải tự động và chuẩn hóa. Bảng~\ref{tab:real_repro} đối chiếu trực tiếp kết quả tái hiện của nhóm với NMI báo cáo trong Bảng~2 của bài báo gốc cùng \textbf{độ lệch tương đối} $\Delta_{\mathrm{rel}} = \frac{\mathrm{NMI}_{\text{nhóm}} - \mathrm{NMI}_{\text{bài báo}}}{\mathrm{NMI}_{\text{bài báo}}} \times 100\%$, kèm các độ đo bổ sung ACC, Macro F1, ARI, AMI và thời gian chạy.
 
 \begin{table}[!t]
 \centering
@@ -118,30 +118,30 @@ SNAP         & 1\,005 & -- & 42 & $0.032 \pm 0.037$ & $0.05 \pm 0.06$ & -- \\
 \textbf{Dữ liệu} & \textbf{Thuật toán} & \textbf{ACC} & \textbf{F1} & \textbf{ARI} & \textbf{AMI} & \textbf{NMI (Nhóm)} & \textbf{NMI (Bài báo)} & $\Delta_{\mathrm{rel}}$ \textbf{(\%)} & \textbf{Thời gian (s)} \\
 \midrule
 \multirow{5}{*}{Pulsar}
- & SpectACl    & 0.6077 & 0.5169 & 0.0448 & 0.1083 & 0.1084 & 0.151 & $-28.2\%$ & 5.21 \\
- & SpectACl(N) & 0.8966 & 0.7616 & 0.4579 & 0.2861 & 0.2861 & 0.005 & $+5622.7\%$ & 4.40 \\
+ & SpectACl    & 0.6077 & 0.5169 & 0.0448 & 0.1083 & 0.1084 & 0.151 & $-28.2\%$ & 4.91 \\
+ & SpectACl(N) & 0.8966 & 0.7616 & 0.4579 & 0.2861 & 0.2861 & 0.005 & $+5622.7\%$ & 3.92 \\
  & DBSCAN      & 0.9063 & 0.6692 & 0.3159 & 0.1437 & 0.1442 & 0.001 & $+14315.9\%$ & 0.71 \\
- & SC          & \textbf{0.9334} & \textbf{0.8206} & \textbf{0.5893} & \textbf{0.3863} & \textbf{0.3863} & 0.025 & $+1445.4\%$ & 14.82 \\
- & RSC         & 0.9331 & 0.8190 & 0.5862 & 0.3821 & 0.3822 & 0.026 & $+1369.9\%$ & 1.23 \\
+ & SC          & \textbf{0.9334} & \textbf{0.8206} & \textbf{0.5893} & \textbf{0.3863} & \textbf{0.3863} & 0.025 & $+1445.4\%$ & 12.35 \\
+ & RSC         & 0.9331 & 0.8190 & 0.5862 & 0.3821 & 0.3822 & 0.026 & $+1369.9\%$ & 1.15 \\
 \midrule
 \multirow{5}{*}{Sloan}
- & SpectACl    & 0.4673 & 0.4522 & 0.0872 & 0.2169 & 0.2170 & 0.224 & $\mathbf{-3.1\%}$ & 1.81 \\
- & SpectACl(N) & \textbf{0.6440} & 0.4704 & 0.1776 & 0.1265 & 0.1267 & 0.071 & $+78.4\%$ & 2.37 \\
- & DBSCAN      & 0.5514 & \textbf{0.5311} & 0.2225 & 0.2221 & 0.2230 & 0.320 & $-30.3\%$ & 0.42 \\
- & SC          & 0.5938 & 0.5182 & 0.2261 & 0.2247 & 0.2249 & 0.098 & $+129.5\%$ & 0.82 \\
- & RSC         & 0.5970 & 0.5205 & \textbf{0.2304} & \textbf{0.2276} & \textbf{0.2278} & 0.027 & $+743.7\%$ & 1.45 \\
+ & SpectACl    & 0.4673 & 0.4522 & 0.0872 & 0.2169 & 0.2170 & 0.224 & $\mathbf{-3.1\%}$ & 1.79 \\
+ & SpectACl(N) & \textbf{0.6440} & 0.4704 & 0.1776 & 0.1265 & 0.1267 & 0.071 & $+78.4\%$ & 2.35 \\
+ & DBSCAN      & 0.5514 & \textbf{0.5311} & 0.2225 & 0.2221 & 0.2230 & 0.320 & $-30.3\%$ & 0.34 \\
+ & SC          & 0.5938 & 0.5182 & 0.2261 & 0.2247 & 0.2249 & 0.098 & $+129.5\%$ & 0.91 \\
+ & RSC         & 0.5970 & 0.5205 & \textbf{0.2304} & \textbf{0.2276} & \textbf{0.2278} & 0.027 & $+743.7\%$ & 1.31 \\
 \midrule
 \multirow{5}{*}{MNIST (10k)}
- & SpectACl    & 0.4014 & 0.4078 & 0.1550 & 0.3617 & 0.3629 & 0.339 & $\mathbf{+7.0\%}$ & 9.75 \\
- & SpectACl(N) & 0.6400 & 0.6237 & 0.5043 & 0.6795 & 0.6800 & 0.756 & $-10.0\%$ & 5.24 \\
- & DBSCAN      & 0.1178 & 0.0298 & 0.0003 & 0.0051 & 0.0055 & 0.005 & $\mathbf{+9.9\%}$ & 3.79 \\
- & SC          & \textbf{0.6606} & \textbf{0.6529} & \textbf{0.5550} & \textbf{0.6997} & \textbf{0.7002} & 0.753 & $\mathbf{-7.0\%}$ & 15.20 \\
- & RSC         & 0.6444 & 0.6392 & 0.5324 & 0.6820 & 0.6826 & 0.740 & $\mathbf{-7.8\%}$ & 4.48 \\
+ & SpectACl    & 0.4014 & 0.4078 & 0.1550 & 0.3617 & 0.3629 & 0.339 & $\mathbf{+7.0\%}$ & 8.93 \\
+ & SpectACl(N) & 0.6400 & 0.6237 & 0.5043 & 0.6795 & 0.6800 & 0.756 & $-10.0\%$ & 5.16 \\
+ & DBSCAN      & 0.1178 & 0.0298 & 0.0003 & 0.0051 & 0.0055 & 0.005 & $\mathbf{+9.9\%}$ & 3.87 \\
+ & SC          & \textbf{0.6606} & \textbf{0.6529} & \textbf{0.5550} & \textbf{0.6997} & \textbf{0.7002} & 0.753 & $\mathbf{-7.0\%}$ & 13.17 \\
+ & RSC         & 0.6444 & 0.6392 & 0.5324 & 0.6820 & 0.6826 & 0.740 & $\mathbf{-7.8\%}$ & 4.28 \\
 \midrule
 \multirow{3}{*}{SNAP}
- & SpectACl    & 0.3184 & 0.2461 & 0.1049 & 0.3480 & 0.4538 & 0.232 & $+95.6\%$ & 0.14 \\
- & SpectACl(N) & \textbf{0.4428} & \textbf{0.3291} & \textbf{0.2124} & \textbf{0.4829} & \textbf{0.5684} & 0.104 & $+446.6\%$ & 0.19 \\
- & SC          & 0.3224 & 0.2635 & 0.0433 & 0.3306 & 0.4303 & 0.240 & $+79.3\%$ & 0.35 \\
+ & SpectACl    & 0.3184 & 0.2461 & 0.1049 & 0.3480 & 0.4538 & 0.232 & $+95.6\%$ & 0.16 \\
+ & SpectACl(N) & \textbf{0.4428} & \textbf{0.3291} & \textbf{0.2124} & \textbf{0.4829} & \textbf{0.5684} & 0.104 & $+446.6\%$ & 0.17 \\
+ & SC          & 0.3224 & 0.2635 & 0.0433 & 0.3306 & 0.4303 & 0.240 & $+79.3\%$ & 0.32 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -164,7 +164,7 @@ Bài báo không công bố cách tiền xử lý Pulsar/Sloan, cách dựng đ�
 \label{tab:disc}
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}llccccc@{}}
 \toprule
 \textbf{Dữ liệu} & \textbf{Thiết lập} & $\mu$ & \textbf{SpA} & \textbf{SpA(N)} & \textbf{SC} & \textbf{DBSCAN} \\
 \midrule
