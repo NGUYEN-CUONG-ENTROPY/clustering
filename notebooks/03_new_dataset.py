@@ -223,7 +223,8 @@ def _(
     _ax_bar.set_xlabel("Giá trị độ đo")
     _ax_bar.set_xlim(0, 0.80)
     _ax_bar.set_title("(a) So sánh độ đo trên Fashion-MNIST (10k)", fontsize=8.5)
-    _ax_bar.legend(loc="lower right", fontsize=7.5)
+    # legend below the axis so it does not hide the last bars
+    _ax_bar.legend(loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=7.5, frameon=False)
 
     # Right panel: Hungarian-aligned confusion heatmap of SpectACl(N) vs unnormalized SpectACl
     _ax_hm = _fig10.add_subplot(_gs[0, 1])
