@@ -17,14 +17,16 @@
 
 ## 2. Experiment Index: Notebooks, Molab & Weights & Biases
 
-**Public W&B Project:** `https://wandb.ai/<your-entity>/spectacl-clustering-repro`
-> **TODO before submission:** run the notebooks once with W&B online (Section 7), make the project public, and replace `<your-entity>` above and the Molab placeholders below with the real links.
+**Public W&B Project:** [forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (all runs; W&B is now hosted on CoreWeave Forge)
+> Each result row is one W&B run. To see one notebook's runs, open the project table and use **Group → Group** (or filter `Group = <name>`) with the group name from the last column.
+>
+> **TODO before submission:** replace the Molab placeholders below with the real public links.
 
 | Notebook | Description | Owner | Molab Public Link | W&B Experiment Group |
 |---|---|---|---|---|
-| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, MNIST 10k subset, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | `01_main_experiments` |
-| [notebooks/02_ablation_study.py](notebooks/02_ablation_study.py) | 5 custom ablations: Split vs. Abs vs. Signed (`LA`/`LM`), Graph $\times$ $\alpha$ + SNN, power weighting $p$ & adaptive $d$, unified comparison, memory/runtime scaling with `psutil` | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | `02_ablation_study` |
-| [notebooks/03_new_dataset.py](notebooks/03_new_dataset.py) | Unseen dataset generalization on Fashion-MNIST (10k) and Cora Citation Network (graph-only, feature-only, hybrid) | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | `03_new_dataset` |
+| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, MNIST 10k subset, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`01_main_experiments`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `01_main_experiments`) |
+| [notebooks/02_ablation_study.py](notebooks/02_ablation_study.py) | 5 custom ablations: Split vs. Abs vs. Signed (`LA`/`LM`), Graph $\times$ $\alpha$ + SNN, power weighting $p$ & adaptive $d$, unified comparison, memory/runtime scaling with `psutil` | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`02_ablation_study`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `02_ablation_study`) |
+| [notebooks/03_new_dataset.py](notebooks/03_new_dataset.py) | Unseen dataset generalization on Fashion-MNIST (10k) and Cora Citation Network (graph-only, feature-only, hybrid) | Phạm Trần Anh Quân | *(Publish on [molab.marimo.io](https://molab.marimo.io) and paste link)* | [`03_new_dataset`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `03_new_dataset`) |
 
 ---
 
