@@ -24,7 +24,7 @@
 
 | Notebook | Description | Owner | Molab Public Link | W&B Experiment Group |
 |---|---|---|---|---|
-| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, MNIST 10k subset, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | [Molab: 01_main_experiments](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/01_main_experiments.py) | [`01_main_experiments`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `01_main_experiments`) |
+| [notebooks/01_main_experiments.py](notebooks/01_main_experiments.py) | Reproduction of Figs. 1–6 & Tables 1–2 (synthetic + Pulsar, Sloan, full 60k MNIST, SNAP), relative deviation, and deviation diagnostics (µ fingerprint, density-matched ε, SNAP graph variants, LM vs. LA) | Nguyễn Tiến Cường | [Molab: 01_main_experiments](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/01_main_experiments.py) | [`01_main_experiments`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `01_main_experiments`) |
 | [notebooks/02_ablation_study.py](notebooks/02_ablation_study.py) | 5 custom ablations: Split vs. Abs vs. Signed (`LA`/`LM`), Graph $\times$ $\alpha$ + SNN, power weighting $p$ & adaptive $d$, unified comparison, memory/runtime scaling with `psutil` | Phạm Trần Anh Quân | [Molab: 02_ablation_study](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/02_ablation_study.py) | [`02_ablation_study`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `02_ablation_study`) |
 | [notebooks/03_new_dataset.py](notebooks/03_new_dataset.py) | Unseen dataset generalization on Fashion-MNIST (10k) and Cora Citation Network (graph-only, feature-only, hybrid) | Phạm Trần Anh Quân | [Molab: 03_new_dataset](https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/03_new_dataset.py) | [`03_new_dataset`](https://forge.coreweave.com/wandb/ptaquan2425-university-of-science-hcmus/spectacl-clustering-repro/table) (group `03_new_dataset`) |
 
@@ -68,7 +68,7 @@ All datasets download and cache automatically in `data/raw/` via [src/data.py](s
 | **Synthetic (Moons, Circles, Blobs)** | Main | $1{,}500 \times 2$, $r \in \{2,3\}$ | `scikit-learn` generators scaled to $[0,3]^2$ | Deterministic (`seeds=0..4, 42`) |
 | **Pulsar (HTRU2)** | Main | $17{,}898 \times 8$, $r=2$ (the paper lists $n=9$: 8 features + the class column) | [UCI ML Repository #372](https://archive.ics.uci.edu/static/public/372/htru2.zip) (fallback: OpenML `43377`) | `ba442c076dd22a8952700f26e38499fc1806037dcf7bea0e125e6bfba393f379` |
 | **Sloan (SDSS DR14)** | Main | $10{,}000 \times 16$, $r=3$ | Public SDSS DR14 CSV mirror (`Skyserver_SQL2_27_2018`) | `3194c88b7be7d61983c36c50433428676f1e745b1c0f16904bfb554f2b013f66` |
-| **MNIST (10k subset)** | Main | $10{,}000 \times 784$, $r=10$ (paper: all 60k training images) | OpenML `mnist_784` (v1), stratified 10k from 60k train (`seed=42`); set `MNIST_N = 60000` in notebook 01 to run the paper setting (Ablation 5 extrapolates ≈0.45 GB for the ε graph alone with our ε rule, ≈2 GB at the paper's µ = 0.05) | OpenML file 52667 `mnist_784.arff.gz`: `fcf696ea15980a4052559fce79fc6aa6dbd2ccd2e9863f3fa16d56618ec7d344` |
+| **MNIST** | Main | $60{,}000 \times 784$, $r=10$ (all training images, as in the paper; ablations use a stratified 10k subset) | OpenML `mnist_784` (v1), 60k training images; 10k ablation subset stratified with `seed=42` | OpenML file 52667 `mnist_784.arff.gz`: `fcf696ea15980a4052559fce79fc6aa6dbd2ccd2e9863f3fa16d56618ec7d344` |
 | **SNAP Email-EU-core** | Main | $1{,}005$ nodes, $16{,}064$ edges, $r=42$ | [Stanford SNAP](https://snap.stanford.edu/data/email-Eu-core.txt.gz) | Edges: `4b47acdb80197b085fe63c819c357ae488131ee904ed93d1b219a68b0f9e245f` <br> Labels: `e5abe5b4581a480032a63adcf2576c161785f45692642c6ebb0b1276f0f33669` |
 | **Fashion-MNIST (10k)** | Unseen | $10{,}000 \times 784$, $r=10$ | OpenML `Fashion-MNIST` (v1, Xiao et al. 2017), stratified 10k (`seed=42`) | OpenML file 18238735 `Fashion-MNIST.arff.gz`: `1fc4653bb2c1b0db8165dd64ed1af89fedcfc38ed14634d3eaa4c026ec385259` |
 | **Cora Citation Network** | Unseen | $2{,}708$ nodes, $5{,}278$ edges, $1{,}433$ feats, $r=7$ | LINQS Cora (`cora.content` & `cora.cites` via `tkipf/pygcn`) | Content: `b8ebed0fd45e53995abafd1b70cf6a9fcc8f86abc5826d69b97fe6ca46e9c8ee` <br> Cites: `ec1a372391b7f0f60a6aff0084e8abd8f19f0faa7e1f2441a41c492042d5945e` |
@@ -100,9 +100,9 @@ Baselines: DBSCAN and SC come from scikit-learn as in the paper. RSC has no scik
 
 | Item | Paper | This repo | Why |
 |---|---|---|---|
-| MNIST size | 60,000 images | stratified 10,000 | Only 1.6–2.3 GB of RAM was free on our machine. Ablation 5 measures graph size, memory and time vs. *m* and extrapolates ≈4·10⁷ ε-graph entries (≈0.45 GB) for 60k with our ε rule, ≈1.8·10⁸ (≈2 GB) at the paper's µ = 0.05. |
 | Pulsar/Sloan scaling | not stated | `StandardScaler` (raw and MinMax tested in notebook 01) | Table 1's density µ is not reached with any scaling under the stated ε heuristic; see the µ-fingerprint table. |
 | SNAP adjacency | not stated | binary undirected graph | Only `W = A + Aᵀ` with self-loops reproduces µ = 0.05 of Table 1; all variants are reported. |
+| SC eigensolver on MNIST 60k | not stated | `eigen_solver="lobpcg"` (ARPACK elsewhere) | ARPACK's shift-invert mode factorises the 60k×60k Laplacian: > 3 GB RAM and > 20 min here. Both solvers give the same NMI on Sloan (0.2249). |
 | Eigenvalue selection | Sec. 2: largest \|λ\| ; Sec. 3.1: "largest eigenvalues" | `LM` (largest \|λ\|), `LA` as diagnostic | Follows the formal definition in Sec. 2. |
 
 ---
@@ -148,7 +148,7 @@ $env:WANDB_MODE = "online"; $env:WANDB_PROJECT = "spectacl-clustering-repro"
 ```
 
 ### Molab
-Any notebook in this public repository opens on Molab at `https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/<notebook>.py` (links in Section 2).
+Any notebook in this public repository opens on Molab at `https://molab.marimo.io/github/NGUYEN-CUONG-ENTROPY/clustering/blob/main/notebooks/<notebook>.py` (links in Section 2). When a notebook runs on its own like this ("Fork this notebook and run"), its first cell downloads this public repository once (standard-library `urllib`) so that `src/` can be imported; the `# /// script` header at the top of each notebook lists the packages Molab installs.
 
 ### Build `Report.pdf`
 The report uses XeTeX (`fontspec`) with the TeX Gyre fonts, which ship with every TeX distribution, so it builds the same way on Windows, Linux, macOS and Overleaf (choose the XeLaTeX compiler there). With [Tectonic](https://tectonic-typesetting.github.io) (0.17.0 used here):
@@ -162,11 +162,11 @@ The main body is 15 pages; references and the appendix follow, as the assignment
 
 ## 8. Measured Run Times
 
-Headless runs from a clean state with W&B disabled, on an Intel i5-6200U (2 cores / 4 threads), 10 GB RAM (1.6–2.3 GB free during the runs), no GPU, Python 3.13.5. The first run also downloads MNIST and Fashion-MNIST from OpenML.
+Headless runs from a clean state on an Intel i5-6200U (2 cores / 4 threads), 10 GB RAM, no GPU, Python 3.13.5. Notebook 01 (with full 60k MNIST, W&B online) peaks at about 1.3 GB of extra RAM (DBSCAN on MNIST); the SpectACl ε-graph on MNIST 60k uses about 0.7 GB. The first run also downloads MNIST and Fashion-MNIST from OpenML.
 
 | Notebook | Time |
 |---|---|
-| `01_main_experiments.py` | 9.5 min |
+| `01_main_experiments.py` | 25 min (about 15 min of it is MNIST 60k) |
 | `02_ablation_study.py` | 12.5 min |
 | `03_new_dataset.py` | 3.2 min |
 

@@ -387,7 +387,23 @@ class AdaptiveSpectACl:
         return labels, U, vals_used, vecs_used, W, d_eff
 
     def fit(self, X: ArrayLike, y: Optional[np.ndarray] = None) -> "AdaptiveSpectACl":
-        """Fit AdaptiveSpectACl on data matrix X or precomputed adjacency W."""
+        """Fit AdaptiveSpectACl on data matrix X or precomputed adjacency W.
+
+        Parameters
+        ----------
+        X : array-like of shape (m, n) or sparse matrix of shape (m, m)
+            Feature matrix, or a precomputed adjacency matrix when
+            ``affinity="precomputed"``.
+        y : ignored
+            Present for scikit-learn API compatibility.
+
+        Returns
+        -------
+        self : AdaptiveSpectACl
+            The fitted estimator, with ``labels_``, ``embedding_``,
+            ``eigenvalues_``, ``eigenvectors_``, ``adjacency_``, ``d_eff_``,
+            ``alpha_used_`` and ``average_density_`` set.
+        """
         W_raw = self._build_raw_adjacency(X)
 
         if self.alpha == "auto":
@@ -428,7 +444,20 @@ class AdaptiveSpectACl:
         return self
 
     def fit_predict(self, X: ArrayLike, y: Optional[np.ndarray] = None) -> np.ndarray:
-        """Fit AdaptiveSpectACl and return cluster labels."""
+        """Fit AdaptiveSpectACl and return cluster labels.
+
+        Parameters
+        ----------
+        X : array-like of shape (m, n) or sparse matrix of shape (m, m)
+            Feature matrix, or a precomputed adjacency matrix.
+        y : ignored
+            Present for scikit-learn API compatibility.
+
+        Returns
+        -------
+        labels : np.ndarray of shape (m,)
+            Cluster index of every point.
+        """
         self.fit(X, y)
         assert self.labels_ is not None
         return self.labels_

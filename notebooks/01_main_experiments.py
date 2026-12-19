@@ -1,3 +1,16 @@
+# /// script
+# requires-python = ">=3.9"
+# dependencies = [
+#     "marimo",
+#     "numpy",
+#     "scipy",
+#     "scikit-learn",
+#     "matplotlib",
+#     "pandas",
+#     "wandb",
+#     "psutil",
+# ]
+# ///
 import marimo
 
 __generated_with = "0.26.1"
@@ -16,8 +29,8 @@ def _():
         **Phụ trách notebook:** Nguyễn Tiến Cường (MSSV: `24127337`).  
         **Phạm vi tái hiện (Core Scope):**
         - Toàn bộ thực nghiệm tổng hợp (Hình 1–5): `two moons`, `two circles`, `three blobs` ($m = 1500$, 5 hạt giống ngẫu nhiên mỗi mức nhiễu).
-        - Toàn bộ bộ dữ liệu thực tế `Pulsar` ($17{,}898$), `Sloan` ($10{,}000$), `SNAP Email-EU-core` ($1{,}005$) và tập con phân tầng `MNIST (10k)` ($10{,}000 \times 784$).
-    - **Lệch phạm vi so với bài báo (ghi rõ):** bài báo dùng đủ 60.000 ảnh MNIST, chúng tôi dùng tập con phân tầng 10k (`seed = 42`). Nếu đồ thị 60k dày như $\mu = 0.05$ của Bảng 1 thì nó có $\approx 1.8 \times 10^8$ phần tử (≈ 2 GB ở dạng CSR); với quy tắc $\epsilon$ của chúng tôi, Ablation 5 (notebook 02, đo bằng `psutil`) ngoại suy khoảng $4 \times 10^7$ phần tử (≈ 0.45 GB), chưa tính các bản sao khi chạy DBSCAN/RSC. Máy của nhóm chỉ còn 1,6–2,3 GB RAM trống khi chạy, nên chúng tôi chọn 10k. Để chạy đúng thiết lập của bài báo trên máy có nhiều RAM hơn, đặt `MNIST_N = 60000` ở ô dữ liệu thực tế.
+        - Toàn bộ bộ dữ liệu thực tế `Pulsar` ($17{,}898$), `Sloan` ($10{,}000$), `MNIST` ($60{,}000 \times 784$) và `SNAP Email-EU-core` ($1{,}005$), đúng kích thước ở Bảng 1 của bài báo.
+        - **MNIST đủ 60.000 ảnh như Bảng 1 của bài báo.** Đồ thị $\epsilon$ của 60k ảnh có khoảng $4.5 \times 10^7$ phần tử khác 0; khi đo bằng `psutil`, SpectACl dùng tối đa khoảng 0,7 GB RAM và mất khoảng 5–6 phút trên máy của nhóm (i5-6200U). Ablation 5 (notebook 02) đo chi phí này theo kích thước $m$.
         - Báo cáo 4 độ đo có nhãn (**ACC, Macro F-measure, NMI, ARI**, kèm AMI đã hiệu chỉnh ngẫu nhiên) cùng độ đo nội tại (**Silhouette, DBI**) và **độ lệch tương đối** so với Bảng 2 của bài báo.
         - Quy ước: phân rã trị riêng cắt cụt lấy $d$ trị riêng có **trị tuyệt đối lớn nhất** (`eig_which="LM"`), đúng định nghĩa ở Mục 2 của bài báo; biến thể `LA` (lớn nhất theo đại số) được báo cáo trong phần chẩn đoán sai lệch.
         """
@@ -32,6 +45,20 @@ def _():
     from pathlib import Path
 
     PROJECT_ROOT = Path(__file__).resolve().parent.parent
+    if not (PROJECT_ROOT / "src" / "model.py").exists():
+        # Opened as a single file (e.g. "Fork and run" on Molab): fetch the public
+        # repository once so that `src/` (our implementation) can be imported.
+        import io
+        import tempfile
+        import urllib.request
+        import zipfile
+
+        _repo_dir = Path(tempfile.gettempdir()) / "clustering-main"
+        if not (_repo_dir / "src" / "model.py").exists():
+            _url = "https://github.com/NGUYEN-CUONG-ENTROPY/clustering/archive/refs/heads/main.zip"
+            with urllib.request.urlopen(_url, timeout=300) as _resp:
+                zipfile.ZipFile(io.BytesIO(_resp.read())).extractall(tempfile.gettempdir())
+        PROJECT_ROOT = _repo_dir
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -544,7 +571,7 @@ def _(mo):
     mo.md(r"""
     ## Phần 1D — Thực nghiệm trên Dữ liệu Thực tế (Bảng 1, Bảng 2 & Hình 6)
 
-    Đánh giá 5 thuật toán trên 4 bộ dữ liệu thực tế (`Pulsar`, `Sloan`, `MNIST` [tập con 10k, xem lý do ở đầu notebook], `SNAP Email-EU-core`), đối chiếu NMI với Bảng 2 của bài báo, tính độ lệch tương đối và tái hiện Hình 6 (phong cách chữ viết tay trên MNIST).
+    Đánh giá 5 thuật toán trên 4 bộ dữ liệu thực tế (`Pulsar`, `Sloan`, `MNIST` [đủ 60k ảnh], `SNAP Email-EU-core`), đối chiếu NMI với Bảng 2 của bài báo, tính độ lệch tương đối và tái hiện Hình 6 (phong cách chữ viết tay trên MNIST).
 
     Tiền xử lý: `Pulsar` và `Sloan` được chuẩn hóa `StandardScaler` (bài báo không nói rõ; phần chẩn đoán bên dưới thử cả dữ liệu thô và `MinMaxScaler`), MNIST chia pixel cho 255, SNAP là đồ thị vô hướng nhị phân. Không dùng UMAP hay thư viện tiền xử lý ngoài danh sách cho phép.
     Các baseline: DBSCAN dùng cùng $\epsilon$ với SpectACl và `minPts = 10`; SC là `sklearn.cluster.SpectralClustering` trên đồ thị 10-NN; RSC là bản tự cài đặt theo mô tả thuật toán của Bojchevski et al. (KDD 2017) với tham số mặc định của tác giả RSC, đúng như bài báo ghi "default values".
@@ -605,11 +632,13 @@ def _(
         ("SNAP", "SC"): 0.240,
     }
 
+    # The paper's text (Sec. 4.2) also gives two F-measures on Sloan.
+    PAPER_SLOAN_F = {("Sloan", "SpectACl"): 0.52, ("Sloan", "DBSCAN"): 0.09}
+
     PAPER_TABLE1_MU = {"Pulsar": (0.11, 0.08), "Sloan": (0.09, 0.07), "MNIST": (0.05, 0.06), "SNAP": (0.05, 0.06)}
 
-    # 60000 = paper setting. Ablation 5 extrapolates ~0.45 GB for its epsilon graph alone
-    # (~2 GB at the paper's mu = 0.05), more than the ~2 GB this machine had free.
-    MNIST_N = 10000
+    # Paper setting (Table 1): all 60 000 MNIST training images.
+    MNIST_N = 60000
     print(f"Available RAM before the real-data runs: {available_ram_gb():.2f} GB")
 
     _real_datasets = [
@@ -679,8 +708,15 @@ def _(
             _W_sc = _ds.W
         else:
             _W_sc = build_knn_graph(_ds.X, n_neighbors=10, symmetrize="average")
+        # ARPACK's shift-invert mode factorises the 60k x 60k Laplacian (> 3 GB of RAM
+        # and > 20 min here), so the large MNIST graph uses LOBPCG for the same
+        # eigenproblem. Both solvers give the same NMI on Sloan (0.2249).
         _yp_sc = SpectralClustering(
-            n_clusters=_r, affinity="precomputed", random_state=SEED, n_init=10
+            n_clusters=_r,
+            affinity="precomputed",
+            random_state=SEED,
+            n_init=10,
+            eigen_solver="lobpcg" if _m > 20000 else "arpack",
         ).fit_predict(_W_sc)
         _t_sc = time.perf_counter() - _t0
 
@@ -715,6 +751,8 @@ def _(
             )
             _paper_nmi = PAPER_TABLE2_NMI.get((_ds.name.split(" ")[0], _alg), float("nan"))
             _rel_dev = compute_relative_deviation(_metrics["NMI"], _paper_nmi)
+            _paper_f = PAPER_SLOAN_F.get((_ds.name.split(" ")[0], _alg), float("nan"))
+            _rel_dev_f = compute_relative_deviation(_metrics["F1"], _paper_f)
             _row = {
                 "Dataset": _ds.name,
                 "Algorithm": _alg,
@@ -726,6 +764,8 @@ def _(
                 "AMI": _metrics["AMI"],
                 "Paper_NMI": _paper_nmi,
                 "Rel_Dev_Pct": _rel_dev,
+                "Paper_F": _paper_f,
+                "Rel_Dev_F_Pct": _rel_dev_f,
                 "Silhouette": _metrics.get("Silhouette", float("nan")),
                 "DBI": _metrics.get("DBI", float("nan")),
                 "AvgDensity": _metrics.get("AvgDensity", float("nan")),
@@ -750,6 +790,8 @@ def _(
                     "AMI": _metrics["AMI"],
                     "Paper_NMI": _paper_nmi,
                     "Rel_Dev_Pct": _rel_dev,
+                    "Paper_F": _paper_f,
+                    "Rel_Dev_F_Pct": _rel_dev_f,
                     "Runtime_s": _runtime,
                 },
                 group="01_main_experiments",
@@ -881,6 +923,40 @@ def _(
     )
     _snap_rows.append({"W": "paper (Table 2)", "mu (weighted)": "0.05±0.06", "SpectACl NMI": 0.232, "SpectACl(N) NMI": 0.104, "SC NMI": 0.240})
     snap_variants_df = pd.DataFrame(_snap_rows)
+
+    # Log the deviation diagnostics to W&B too, so every number in the report's
+    # deviation tables can be traced to a run.
+    for _row_d in _disc_rows:
+        if _row_d["Scale"] == "paper":
+            continue
+        tracker.log_run(
+            run_name=f"disc_{_row_d['Dataset']}_{_row_d['Scale']}_{_row_d['eps_rule']}",
+            config={
+                "experiment": "01_discrepancy",
+                "dataset": _row_d["Dataset"],
+                "scaling": _row_d["Scale"],
+                "eps_rule": _row_d["eps_rule"],
+                "eps": _row_d["eps"],
+                "mu": _row_d["mu"],
+                "d": 50,
+                "seed": SEED,
+            },
+            metrics={
+                _k: float(_row_d[_k])
+                for _k in ["SpectACl_LM", "SpectACl_LA", "DBSCAN", "SpectACl(N)", "SC"]
+                if _row_d.get(_k) is not None and not np.isnan(_row_d[_k])
+            },
+            group="01_main_experiments",
+            tags=["discrepancy", _row_d["Dataset"]],
+        )
+    for _row_s in _snap_rows[:4]:
+        tracker.log_run(
+            run_name=f"snap_W={_row_s['W']}_selfloops={_row_s['self_loops']}",
+            config={"experiment": "01_snap_variants", "W": _row_s["W"], "self_loops": _row_s["self_loops"], "d": 50, "seed": SEED},
+            metrics={_k: float(_v) for _k, _v in _row_s.items() if _k.endswith(("NMI", "AMI"))},
+            group="01_main_experiments",
+            tags=["discrepancy", "SNAP"],
+        )
 
     # Save full experiment bundle for Report.pdf
     save_results_json(

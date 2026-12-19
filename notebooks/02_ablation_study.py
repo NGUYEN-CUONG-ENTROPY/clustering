@@ -1,3 +1,16 @@
+# /// script
+# requires-python = ">=3.9"
+# dependencies = [
+#     "marimo",
+#     "numpy",
+#     "scipy",
+#     "scikit-learn",
+#     "matplotlib",
+#     "pandas",
+#     "wandb",
+#     "psutil",
+# ]
+# ///
 import marimo
 
 __generated_with = "0.26.1"
@@ -33,6 +46,20 @@ def _():
     from pathlib import Path
 
     PROJECT_ROOT = Path(__file__).resolve().parent.parent
+    if not (PROJECT_ROOT / "src" / "model.py").exists():
+        # Opened as a single file (e.g. "Fork and run" on Molab): fetch the public
+        # repository once so that `src/` (our implementation) can be imported.
+        import io
+        import tempfile
+        import urllib.request
+        import zipfile
+
+        _repo_dir = Path(tempfile.gettempdir()) / "clustering-main"
+        if not (_repo_dir / "src" / "model.py").exists():
+            _url = "https://github.com/NGUYEN-CUONG-ENTROPY/clustering/archive/refs/heads/main.zip"
+            with urllib.request.urlopen(_url, timeout=300) as _resp:
+                zipfile.ZipFile(io.BytesIO(_resp.read())).extractall(tempfile.gettempdir())
+        PROJECT_ROOT = _repo_dir
     if str(PROJECT_ROOT) not in sys.path:
         sys.path.insert(0, str(PROJECT_ROOT))
 

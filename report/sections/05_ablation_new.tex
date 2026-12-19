@@ -2,7 +2,7 @@
 \label{sec:ablation_new}
 
 \subsection{Nghiên cứu khảo sát thành phần tự thiết kế (\texttt{02\_ablation\_study.py})}
-Chúng tôi thiết kế năm thực nghiệm khảo sát thành phần hoàn toàn mới (không có trong bài báo gốc) nhằm kiểm chứng định lượng vai trò của từng mô-đun trong SpectACl và đánh giá ba hướng cải tiến đã đề xuất tại Mục~\ref{sec:critical}. Trong mọi ablation, các biến thể (kể cả hàng ``SpectACl (gốc)'' và ``SpectACl(N) (gốc)'') chọn trị riêng theo \texttt{LA}, vì Split-SpectACl chỉ định nghĩa cho trị riêng dương; nhờ vậy khác biệt giữa các hàng chỉ đến từ thành phần đang khảo sát. Bảng~\ref{tab:real_repro} ở Mục~\ref{sec:exp_main} dùng \texttt{LM} theo định nghĩa của bài báo, nên các hàng ``gốc'' ở đây có thể lệch nhẹ so với bảng đó (ví dụ SNAP: $0.470$ với \texttt{LA} so với $0.454$ với \texttt{LM}).
+Chúng tôi thiết kế năm thực nghiệm khảo sát thành phần hoàn toàn mới (không có trong bài báo gốc) nhằm kiểm chứng định lượng vai trò của từng mô-đun trong SpectACl và đánh giá ba hướng cải tiến đã đề xuất tại Mục~\ref{sec:critical}. Trong mọi ablation, các biến thể (kể cả hàng ``SpectACl (gốc)'' và ``SpectACl(N) (gốc)'') chọn trị riêng theo \texttt{LA}, vì Split-SpectACl chỉ định nghĩa cho trị riêng dương; nhờ vậy khác biệt giữa các hàng chỉ đến từ thành phần đang khảo sát. Bảng~\ref{tab:real_repro} ở Mục~\ref{sec:exp_main} dùng \texttt{LM} theo định nghĩa của bài báo, nên các hàng ``gốc'' ở đây có thể lệch nhẹ so với bảng đó (ví dụ SNAP: $0.470$ với \texttt{LA} so với $0.454$ với \texttt{LM}). Các ablation trên dữ liệu thực dùng tập con phân tầng 10k của MNIST (\texttt{seed=42}), vì mỗi ablation chạy hàng chục cấu hình; thực nghiệm chính ở Mục~\ref{sec:exp_main} dùng đủ 60k ảnh.
 
 \textbf{Ablation 1 — Kiểm chứng Định lý~\ref{thm:split} và phép chiếu dấu (\texttt{Signed} vs. \texttt{|V|} vs. \texttt{Split}):}
 Kiểm chứng số trên \textit{two circles} xác nhận 100\% kết quả của Định lý~\ref{thm:split}: với mọi $k \in \{1,\dots,8\}$ có $\lambda_k > 0$, cả hai phần dương và âm đều thỏa $\delta(v_k^+, W) \ge \lambda_k$ và $\delta(v_k^-, W) \ge \lambda_k$ (ví dụ tại $k=8$: $\lambda_8 = 24.44$, trong khi $\delta(v_8^+, W)=26.60$ và $\delta(v_8^-, W)=24.86$). Hình~\ref{fig:fig7_ab1} so sánh năm cấu hình chiếu trên bốn bộ dữ liệu tổng hợp:
@@ -129,16 +129,9 @@ Bảng~\ref{tab:ab4_summary} đối chiếu sáu biến thể trên toàn bộ 6
 \end{table*}
 
 \subsubsection{Ablation 5 -- Chi phí bộ nhớ và thời gian theo kích thước dữ liệu}
-Bài báo chạy MNIST với $m = 60{,}000$, còn chúng tôi dùng tập con 10k. Để định lượng chi phí của quyết định này, chúng tôi đo trên các tập con phân tầng của MNIST với $m \in \{2.5\text{k}, 5\text{k}, 10\text{k}, 20\text{k}\}$ số phần tử khác 0 của $W$, phần bộ nhớ tăng thêm lúc đỉnh (RSS của tiến trình, lấy mẫu mỗi 20~ms bằng \texttt{psutil}) và thời gian của hai bước: dựng đồ thị và \texttt{eigsh} với $d = 50$. \texttt{psutil} chỉ dùng để đo, không tham gia thuật toán. Kết quả ở Hình~\ref{fig:fig12_scaling}; số liệu chi tiết ở Bảng~\ref{tab:ab5} (Phụ lục~\ref{app:repro}).
+Bài báo không nói gì về chi phí bộ nhớ của đồ thị $\epsilon$. Để định lượng nó, chúng tôi đo trên các tập con phân tầng của MNIST với $m \in \{2.5\text{k}, 5\text{k}, 10\text{k}, 20\text{k}\}$ số phần tử khác 0 của $W$, phần bộ nhớ tăng thêm lúc đỉnh (RSS của tiến trình, lấy mẫu mỗi 20~ms bằng \texttt{psutil}) và thời gian của hai bước: dựng đồ thị và \texttt{eigsh} với $d = 50$. \texttt{psutil} chỉ dùng để đo, không tham gia thuật toán. Kết quả ở Hình~\ref{fig:fig12_scaling} và Bảng~\ref{tab:ab5} (Phụ lục~\ref{app:repro}).
 
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig12_memory_scaling.pdf}
-\caption{Ablation 5: số phần tử khác 0 của $W$ (trái, thang log) và thời gian dựng đồ thị cộng \texttt{eigsh} (phải) theo $m$ trên MNIST.}
-\label{fig:fig12_scaling}
-\end{figure}
-
-Số cạnh của đồ thị 10-NN tăng tuyến tính (số mũ khớp $1.01$), còn của đồ thị $\epsilon$ tăng theo $m^{1.46}$: khi $m$ tăng, quy tắc 90\%/10 láng giềng chọn $\epsilon$ nhỏ hơn, nên $\mu$ giảm và số cạnh tăng chậm hơn $m^2$. Ngoại suy đến $m = 60{,}000$ cho khoảng $4.1 \cdot 10^{7}$ phần tử ($\approx 0.45$~GB ở dạng CSR), gấp khoảng 45 lần đồ thị 10-NN. Nếu đồ thị dày như $\mu = 0.05$ mà Bảng~1 của bài báo ghi cho MNIST thì con số là $1.8 \cdot 10^{8}$ phần tử ($\approx 2$~GB). Thời gian cũng cho thấy chi phí của SpectACl nằm chủ yếu ở bước dựng đồ thị $\epsilon$, không phải ở \texttt{eigsh}. Đây là cái giá về bộ nhớ của mục tiêu mật độ mà bài báo không thảo luận.
+Số cạnh của đồ thị 10-NN tăng tuyến tính (số mũ khớp $1.01$), còn của đồ thị $\epsilon$ tăng theo $m^{1.46}$: khi $m$ tăng, quy tắc 90\%/10 láng giềng chọn $\epsilon$ nhỏ hơn, nên $\mu$ giảm và số cạnh tăng chậm hơn $m^2$. Ngoại suy đến $m = 60{,}000$ cho khoảng $4.1 \cdot 10^{7}$ phần tử ($\approx 0.45$~GB ở dạng CSR), gấp khoảng 45 lần đồ thị 10-NN; khi chạy thật trên đủ 60k ảnh ở Mục~\ref{sec:exp_main}, đồ thị có $4.47 \cdot 10^{7}$ phần tử, lệch ngoại suy chưa tới $10\%$. Nếu đồ thị dày như $\mu = 0.05$ mà Bảng~1 của bài báo ghi cho MNIST thì con số là $1.8 \cdot 10^{8}$ phần tử ($\approx 2$~GB). Thời gian cũng cho thấy chi phí của SpectACl nằm chủ yếu ở bước dựng đồ thị $\epsilon$, không phải ở \texttt{eigsh}. Đây là cái giá về bộ nhớ của mục tiêu mật độ mà bài báo không thảo luận.
 
 \subsection{Đánh giá khả năng tổng quát hóa trên hai bộ dữ liệu mới (\texttt{03\_new\_dataset.py})}
 
@@ -147,7 +140,7 @@ Số cạnh của đồ thị 10-NN tăng tuyến tính (số mũ khớp $1.01$)
 \textbf{1) Kết quả và phân tích sâu trên Fashion-MNIST (10k):}
 Bảng~\ref{tab:fmnist} và Hình~\ref{fig:fig10_fmnist} trình bày kết quả định lượng cùng ma trận đối khớp cụm. Trong khi DBSCAN hoàn toàn thất bại trong không gian 784 chiều ($\text{NMI}=0.016, \text{ARI}=0.001$) và \texttt{SpectACl} chưa chuẩn hóa đạt mức khiêm tốn ($\text{ACC}=0.461, \text{NMI}=0.419$), hai biến thể mở rộng của nhóm dẫn đầu toàn bảng: \textbf{\texttt{Split-SpectACl(N)}} đạt cao nhất về ACC ($\mathbf{0.5825}$, vượt SC $+5.55\%$ và SpectACl(N) $+3.77\%$), F1 ($\mathbf{0.5798}$) và NMI ($\mathbf{0.6144}$), còn \textbf{\texttt{SNN-Split}} đạt cao nhất về ARI ($\mathbf{0.4267}$). RSC (cài đặt theo thuật toán gốc) đạt $\text{NMI}=0.597$, ngang SC.
 
-Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} xác nhận một hiện tượng tương đồng đáng kinh ngạc với Hình~6 của bài báo trên MNIST: \texttt{SpectACl} chưa chuẩn hóa tách thuần khiết lớp quần dài (\textit{Trouser}, hàng $Y_{\cdot,0}$) nhờ hình khối dọc đặc trưng, nhưng lại gom lẫn các loại áo/váy theo \textbf{cường độ độ sáng điểm ảnh} (hàng $Y_{\cdot,4}$ gom váy và áo thun tối màu, hàng $Y_{\cdot,8}$ gom áo xám/sáng màu). Do đó, trong không gian ảnh chiều cao, đồ thị $\epsilon$ chưa chuẩn hóa tiếp tục bị chi phối bởi chuẩn Euclid toàn cục (tổng độ sáng ảnh), trong khi chuẩn hóa bậc + tách dấu (\texttt{Split-SpectACl(N)} / \texttt{SNN-Split}) khắc phục rõ rệt hạn chế này.
+Phân tích định tính tại Hình~\ref{fig:fig10b_fmnist_styles} (Phụ lục~\ref{app:repro}) xác nhận một hiện tượng tương đồng đáng kinh ngạc với Hình~6 của bài báo trên MNIST: \texttt{SpectACl} chưa chuẩn hóa tách thuần khiết lớp quần dài (\textit{Trouser}, hàng $Y_{\cdot,0}$) nhờ hình khối dọc đặc trưng, nhưng lại gom lẫn các loại áo/váy theo \textbf{cường độ độ sáng điểm ảnh} (hàng $Y_{\cdot,4}$ gom váy và áo thun tối màu, hàng $Y_{\cdot,8}$ gom áo xám/sáng màu). Do đó, trong không gian ảnh chiều cao, đồ thị $\epsilon$ chưa chuẩn hóa tiếp tục bị chi phối bởi chuẩn Euclid toàn cục (tổng độ sáng ảnh), trong khi chuẩn hóa bậc + tách dấu (\texttt{Split-SpectACl(N)} / \texttt{SNN-Split}) khắc phục rõ rệt hạn chế này.
 
 \begin{table}[!t]
 \centering
@@ -177,13 +170,6 @@ Power-SpectACl(N, $p=1.5$) & 0.4712 & 0.4616 & 0.5684 & 0.3149 & 0.055 & 2.44 \\
 \caption{Đánh giá trên Fashion-MNIST (10k): (a) So sánh ACC, NMI và ARI giữa các thuật toán; (b) Ma trận đối khớp cụm Hungarian của biến thể SNN-Split cho thấy khả năng tách rõ quần dài, giày dép và túi xách, trong khi độ chồng lấn chủ yếu rơi vào nhóm áo (\textit{Pullover/Coat/Shirt}).}
 \label{fig:fig10_fmnist}
 \end{figure*}
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=0.92\columnwidth]{figures/fig10b_fashion_mnist_styles.pdf}
-\caption{Phân tích định tính các cụm của \texttt{SpectACl} chưa chuẩn hóa trên Fashion-MNIST: cụm $Y_{\cdot,0}$ thuần quần dài, trong khi $Y_{\cdot,4}$ (váy và áo thun tối màu) và $Y_{\cdot,8}$ (áo xám/sáng màu) phân tách theo độ sáng điểm ảnh thay vì loại trang phục. Mỗi hàng là 6 ảnh chọn ngẫu nhiên (\texttt{seed=42}) từ một cụm.}
-\label{fig:fig10b_fmnist_styles}
-\end{figure}
 
 \textbf{2) Kết quả và phân tích cấu trúc đồ thị trên Cora Citation Network:}
 Khảo sát tô-pô cho thấy đồ thị trích dẫn Cora chứa tới \textbf{$78$ thành phần liên thông} (thành phần lớn nhất chiếm $91.77\%$ với $2{,}485$ nút, kèm $77$ đảo trích dẫn nhỏ, bậc trung bình $3.90$, bậc cực đại $168$). Đặc trưng cấu trúc này tạo ra sự phân hóa sắc nét ở Bảng~\ref{tab:cora} (biểu đồ tương ứng ở Hình~\ref{fig:fig11_cora}, Phụ lục~\ref{app:repro}):

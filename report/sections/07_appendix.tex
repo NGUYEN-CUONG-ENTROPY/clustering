@@ -16,9 +16,9 @@
 \midrule
 Pulsar & UCI HTRU2 ($17{,}898 \times 8$; Bảng~1 của bài báo ghi $n=9$ do tính cả cột nhãn), \texttt{StandardScaler} & \texttt{ba442c076dd2} \\
 Sloan & SDSS DR14 ($10{,}000 \times 16$), bỏ \texttt{objid}, \texttt{StandardScaler} & \texttt{3194c88b7be7} \\
-MNIST (10k) & OpenML \texttt{mnist\_784} v1, phân tầng 10k từ 60k train, chia $255$ & OpenML cache \\
+MNIST & OpenML \texttt{mnist\_784} v1, đủ 60k ảnh train (ablation: phân tầng 10k), chia $255$ & \texttt{fcf696ea1598} \\
 SNAP & Stanford SNAP \texttt{email-Eu-core} ($1{,}005$ nút, $25{,}571$ cạnh có hướng $\to$ $16{,}064$ cạnh vô hướng, bỏ khuyên) & \texttt{4b47acdb8019} \\
-Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1, phân tầng 10k, chia $255$ & OpenML cache \\
+Fashion-MNIST & OpenML \texttt{Fashion-MNIST} v1, phân tầng 10k, chia $255$ & \texttt{1fc4653bb2c1} \\
 Cora & LINQS Cora ($2{,}708$ nút, $5{,}278$ cạnh, $1{,}433$ đặc trưng BoW) & \texttt{b8ebed0fd45e} \\
 \bottomrule
 \end{tabularx}
@@ -67,6 +67,20 @@ $m$ & nnz & MB & s & nnz & MB & s \\
 \caption{Đánh giá trên Cora Citation Network qua 3 chế độ biểu diễn (Đồ thị thuần túy, Đặc trưng văn bản, và Hợp nhất $W+X$).}
 \label{fig:fig11_cora}
 \end{figure*}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig12_memory_scaling.pdf}
+\caption{Ablation 5: số phần tử khác 0 của $W$ (trái, thang log) và thời gian dựng đồ thị cộng \texttt{eigsh} (phải) theo $m$ trên MNIST.}
+\label{fig:fig12_scaling}
+\end{figure}
+
+\begin{figure}[!h]
+\centering
+\includegraphics[width=0.92\columnwidth]{figures/fig10b_fashion_mnist_styles.pdf}
+\caption{Phân tích định tính các cụm của \texttt{SpectACl} chưa chuẩn hóa trên Fashion-MNIST: cụm $Y_{\cdot,0}$ thuần quần dài, trong khi $Y_{\cdot,4}$ (váy và áo thun tối màu) và $Y_{\cdot,8}$ (áo xám/sáng màu) phân tách theo độ sáng điểm ảnh thay vì loại trang phục. Mỗi hàng là 6 ảnh chọn ngẫu nhiên (\texttt{seed=42}) từ một cụm.}
+\label{fig:fig10b_fmnist_styles}
+\end{figure}
 
 \section{Bảng Phân công Công việc Thành viên}
 \label{app:roles}
